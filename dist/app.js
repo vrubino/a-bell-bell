@@ -1,0 +1,224 @@
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const paths={
+search:'<circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>',
+save:'<path d="M6 3.5Q6 2 7.5 2h9Q18 2 18 3.5V22l-6-4-6 4Z"/>',
+menu:'<path d="M3 5h18M3 12h18M3 19h18"/>',
+close:'<path d="m5 5 14 14m0-14L5 19"/>',
+book:'<path d="M12 6C9 4 5 4 2 4.5v14Q7 17.5 12 20q5-2.5 10-1.5v-14Q16 3 12 6v14"/>',
+sound:'<path d="M3 9h4l5-4v14l-5-4H3ZM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
+pause:'<path stroke-width="4" d="M8 5v14M16 5v14"/>',
+day:'<circle cx="12" cy="12" r="4.3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.2 2.2m11.2 11.2 2.2 2.2m0-15.6-2.2 2.2M6.4 17.6l-2.2 2.2"/>',
+wave:'<path stroke-width="2.1" d="M2 10v4m4-8v12m4-15v18m4-14v10m4-12v14m4-9v4"/>',
+refresh:'<path d="M20 6v5h-5M4 18v-5h5M4.3 8a8.6 8.6 0 0 1 15.3 2M4.4 14a8.6 8.6 0 0 0 15.3 2"/>',
+copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/>',
+shuffle:'<path d="m3 7 3 0c5 0 7 10 12 10h3M3 17h3c2 0 3-2 4-3m4-5c1-1 2-2 4-2h3M18 4l3 3-3 3m0 4 3 3-3 3"/>'
+};
+const ico=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+paths[k]+'</svg>';
+$$('[data-icon]').forEach(x=>x.innerHTML=ico(x.dataset.icon));
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['‘’ʼ`]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const tidy=x=>x.replace(/(\p{Ll})- (\p{Ll})/gu,'$1$2').replace(/([.,;:!?])(?=\p{L})/gu,'$1 ').replace(/\( +/g,'(').replace(/\)(?=\p{L})/gu,') ').replace(/\s+([,;.])/g,'$1').replace(/,\s*;/g,';').replace(/\s+/g,' ').trim();
+const fmt=n=>n.toLocaleString('it-IT');
+const words=new Map(), byId=new Map(), rec=new Map();
+for(const [id,title,body,audio] of entries){
+ const t=title.replace(/['‘]/g,'’').trim(),key=t.toLowerCase();
+ if(!words.has(key))words.set(key,{id,t,n:norm(t),letter:norm(t).charAt(0).toUpperCase(),senses:[]});
+ const w=words.get(key),s={id,t,d:tidy(body),a:audio};
+ w.senses.push(s);if(audio&&!w.a)w.a=id;
+ byId.set(id,w);rec.set(id,s)
+}
+const all=[...words.values()].sort((a,b)=>a.n.localeCompare(b.n,'it')||a.t.localeCompare(b.t,'it'));
+const aside={'P0060':'a bell bell a belle belle','P0687':'a bell bell a belle belle','P2175':'lauro','P1982':'nodo in gola','P2069':'jammò gambetta','P1512':'defriscke i muerte','P2585':'menza legne menza pugnette'};
+all.forEach((w,i)=>{w.index=i;w.d=norm(w.senses.map(s=>s.d).join(' '));w.alias=norm(aside[w.id]||'');w.compact=w.n.replaceAll(' ','')});
+const input=$('#q'),content=$('#content'),modal=$('#detail'),toast=$('#toast'),player=new Audio();
+let saved=new Set(),current='',route='',arg='',page=0,onlyAudio=false,shuffleIndex=0,toastTimer,dialogOpener;
+try{saved=new Set(JSON.parse(localStorage.getItem('abb.preferite')||'[]').filter(id=>byId.has(id)))}catch{}
+const dayData=[
+['P1982','sost. m.','Gomitolo.','Tègne nu gnuèmmere ’ngànne.','Ho un nodo alla gola.'],
+['P2594','sost. f.','Inverso, rovescio.','Jè na chèpe all’ammèrse.','È una testa calda.'],
+['P1512','ver. tr.','Rinfrescare, suffragare.','Defrìscke i muèrte, fàmme stu piacère.','A suffragio dei morti, fammi questo favore.'],
+['P1521','sost. m.','Dente.','Jè prìme u dènde du parènde.','Si bada prima a sé stessi e poi ai parenti.'],
+['P0815','sost. m.','Caffè, bar.','Pàsse u tjìmbe o cafè.','Passa il suo tempo al bar.'],
+['P0840','ver. tr.','Calcolare, stimare, apprezzare.','No u scì calculànne.','Non gli badare.'],
+['P0715','agg. f.','Buona, brava.','Stàtte bòne!','Stai bene, ciao!']];
+const phrases=[...dayData.map(([id,,,a,b])=>[id,a,b]),['P0407','I uèj vènene a cavàdde e se ne vòne all’appète.','I guai arrivano a cavallo e se ne vanno a piedi.'],['P3035','’Ng’è ’ngappète ’ngànne.','Gli è andato di traverso, il piano è andato a vuoto.'],['P0799','L’anemèle se càccene ca scòpe, i crestiène ca màla cère.','Gli animali si cacciano con la scopa, le persone con uno sguardo malevolo.'],['P1895','Stè o frìscke.','Sta in galera.'],['P3480','I parìte né tènene rècchj e sèntene.','I muri, anche se non hanno orecchie, sentono.'],['P2069','Ci né tène a chèpe, à tenè i jàmme.','Se la testa non funziona, dovranno sopperire le gambe.'],['P0997','Né mòre u carucchière, ci né nàsce u sciambagnòne.','Non muore lo spilorcio se non nasce lo spendaccione.'],['P1521','Quànne u dènde tuculèsce, te l’à terè.','Quando il dente dondola, bisogna toglierlo.']];
+const stories=[
+['P0060','A bèlle bèlle','Per dire «piano piano» si ripete la parola che ricorda il bello. A noi piace sentirci un invito a prendere tempo, a godere del gesto mentre lo si compie.'],
+['P1982','Gnuèmmere','In italiano ci viene un nodo alla gola. A Castellaneta può salirci un gomitolo intero. Viene da chiedersi quale filo tirare per riuscire a parlare.'],
+['P1512','Defresckè','Con lo stesso verbo si può dare refrigerio e offrire suffragio. In «Defrìscke i muèrte» il sollievo che si augura ai morti è quasi fisico.'],
+['P2185','Lèmete','Il confine tra due campi dà un luogo preciso alla parola «limite». Lo si può raggiungere a piedi, riconoscere e attraversare.'],
+['P2594','Mmèrse','Si può mettere qualcosa alla rovescia. Ma se a essere all’ammèrse è una testa, allora si sta parlando di una persona che si accende facilmente.'],
+['P3035','’Ngànne','Come un boccone rimasto in gola, anche un progetto può andare di traverso. Il racconto di un contrattempo comincia da una sensazione familiare.']];
+const listening=[['P1765','Favonio, vento caldo e soffocante'],['P1768','Focaccia'],['P1079','Rosato, color ciliegia'],['P2719','Chiocciola'],['P1101','La sommità croccante del pane'],['P1886','Friselle'],['P0736','Mazzo di fiori'],['P0923','Graticcio di canne'],['P0815','Caffè, bar'],['P0703','Bianco'],['P1895','Fresco'],['P0687','Piano piano']];
+const date=new Date(),today=Math.round((Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())-Date.UTC(2026,11,24))/86400000);
+let origin=today;
+try{const key='abb.primoGiorno';if(localStorage.getItem(key)===null)localStorage.setItem(key,String(today));origin=Number(localStorage.getItem(key));if(!Number.isFinite(origin))origin=today}catch{}
+const feature=dayData[((today-origin)%dayData.length+dayData.length)%dayData.length];
+function say(msg){clearTimeout(toastTimer);(modal.open?modal:document.body).append(toast);toast.textContent=msg;toastTimer=setTimeout(()=>toast.textContent='',2600)}
+function playBtn(id){
+ if(!id||!rec.get(id)?.a)return '';
+ const on=current===id,txt=(on?'Pausa':'Ascolta')+' · '+rec.get(id).t;
+ return `<button class="play ${on?'on':''}" data-play="${id}" title="${esc(txt)}" aria-label="${esc(txt)}">${ico(on?'pause':'sound')}</button>`
+}
+function saveBtn(id){
+ const b=byId.get(id),on=saved.has(b.id),txt=(on?'Rimuovi dalle salvate':'Salva')+' · '+b.t;
+ return `<button data-save="${b.id}" title="${esc(txt)}" aria-label="${esc(txt)}" aria-pressed="${on}" class="save ${on?'active':''}">${ico('save')}</button>`
+}
+function stop(){if(!current)return;player.pause();current='';updateAudio()}
+function updateAudio(){$$('[data-play]').forEach(el=>{const on=el.dataset.play===current;el.classList.toggle('on',on);el.innerHTML=ico(on?'pause':'sound');el.title=(on?'Pausa':'Ascolta')+' · '+rec.get(el.dataset.play).t;el.setAttribute('aria-label',el.title)})}
+function play(id){
+ if(current===id){stop();return}
+ stop();player.src='audio/'+id+'.mp3';current=id;updateAudio();
+ player.play().catch(e=>{if(e.name!=='AbortError'&&current===id){stop();say('Audio non disponibile. Riprova tra poco.')}})
+}
+player.onended=stop;
+function toggleSave(id){
+ if(saved.has(id))saved.delete(id);else saved.add(id);
+ let msg=saved.has(id)?'Voce salvata':'Voce rimossa dalle salvate';
+ try{localStorage.setItem('abb.preferite',JSON.stringify([...saved]))}catch{msg='Modifica valida solo per questa visita'}
+ if(route==='salvate')renderList();
+ $$('[data-save="'+id+'"]').forEach(el=>{let b=document.createElement('div');b.innerHTML=saveBtn(id);for(let a of b.firstChild.attributes)el.setAttribute(a.name,a.value)});
+ say(msg)
+}
+function miniList(){
+ const available=listening.filter(l=>l[0]!==feature[0]);
+ return [0,1,2].map(n=>{const [id,label]=available[(shuffleIndex+n)%available.length];return `<div class="mini">${playBtn(id)}<button class="head" data-open="${id}"><strong>${rec.get(id).t}</strong><small>${label}</small></button>${saveBtn(id)}</div>`}).join('')
+}
+function cards(n){return '<div class="cards">'+stories.slice(0,n).map(([id,t,s])=>`<article class="note"><h3>${t}</h3><p>${s}</p><button class="more" data-open="${id}">Leggi la voce</button></article>`).join('')+'</div>'}
+function home(){
+ const [id,gram,def,ex,tr]=feature;
+ content.innerHTML=`<div class="homegrid"><section class="wordday">
+ <div class="row"><div class="label">${ico('day')}Parola del giorno</div>${saveBtn(id)}</div>
+ <div class="feature">${id==='P1982'?'<img src="filo.webp" alt="Un gomitolo di filo blu">':''}
+ <div class="playPair"><h2><button class="titlelink" data-open="${id}">${rec.get(id).t}</button></h2>${playBtn(id)}</div>
+ <p><em class="gram">${gram}</em>${def}</p>
+ <blockquote><p>«${ex}»</p><span>${tr}</span></blockquote></div>
+ <button class="more" data-open="${id}">Leggi la voce</button></section>
+ <section class="listen"><div class="row"><div class="label">${ico('wave')}Da ascoltare</div><button id="shuffle" class="plain">${ico('refresh')} Altre parole</button></div><div id="minis">${miniList()}</div></section></div>
+ <section class="section"><div class="row"><h2>Un altro modo di pensare</h2><a href="#storie" class="more">Leggi tutto</a></div>${cards(3)}</section>`;
+}
+function rank(w,n,q){
+ if(w.t.toLowerCase()===q.toLowerCase())return 0;
+ if(w.n===n||w.compact===n.replaceAll(' ',''))return 1;
+ if(w.alias.includes(n))return 2;
+ if(w.n.startsWith(n))return 3;
+ if(w.d.replace(/^(sost|agg|ver|loc|avv)\s+(?:m |f |tr |intr |avv )?(?:(?:lat|gr) \w+ )?/,'').startsWith(n+' ')||w.d.endsWith(' '+n)&&w.d.length<n.length+28)return 3.5;
+ if((' '+w.n+' ').includes(' '+n+' '))return 4;
+ if(w.n.includes(n))return 5;
+ if((' '+w.d+' ').includes(' '+n+' '))return 6+Math.min(.9,w.d.indexOf(n)/500);
+ if(w.d.includes(n))return 8;
+ return 99
+}
+function excerpt(w,n){
+ const txt=w.senses.map(s=>s.d).join(' · ');
+ if(txt.length<=170)return txt;
+ const pos=n?norm(txt).indexOf(n):-1;
+ const start=pos>135?Math.max(0,txt.lastIndexOf(' ',pos-46)):0;
+ return (start?'… ':'')+txt.slice(start,start+168).trim()+(txt.length>start+168?'…':'')
+}
+function renderList(){
+ const n=norm(arg);let rows=onlyAudio?all.filter(w=>w.a):all;
+ let title='Tutte le parole';
+ if(route==='cerca'&&arg){title='Risultati per «'+esc(arg)+'»';rows=n?rows.map(w=>[w,rank(w,n,arg)]).filter(x=>x[1]<99).sort((a,b)=>a[1]-b[1]).map(x=>x[0]):[]}
+ if(route==='indice'&&arg){rows=rows.filter(w=>w.letter===arg);title='Lettera '+esc(arg)}
+ if(route==='salvate'){title='Parole salvate';rows=rows.filter(w=>saved.has(w.id))}
+ const size=24,np=Math.max(1,Math.ceil(rows.length/size));page=Math.max(0,Math.min(page,np-1));
+ let line=rows.length===1?'1 risultato':fmt(rows.length)+' risultati';
+ const cards=rows.slice(page*size,(page+1)*size).map(w=>`<article class="result"><button class="head" data-open="${w.id}"><strong>${esc(w.t)}</strong><small>${esc(excerpt(w,route==='cerca'?n:''))}</small></button>${playBtn(w.a)}${saveBtn(w.id)}</article>`).join('');
+ const empty=route==='salvate'&&!saved.size?'<h2>Qui ritroverai le tue parole.</h2><p>Usa il segnalibro accanto a una voce per salvarla in questo browser.</p>':'<h2>Nessuna voce trovata</h2><p>'+(onlyAudio?'Prova a disattivare il filtro audio.':'Prova una sola parola, anche senza accenti.')+'</p>';
+ content.innerHTML=`<div class="topline"><h1>${title}</h1><div class="tools"><label><input id="audioOnly" type="checkbox" ${onlyAudio?'checked':''}>Solo con audio</label><button class="plain" id="random">${ico('shuffle')} A caso</button></div></div>
+ <div role="status" class="small">${line}${route==='salvate'&&saved.size?' · Su questo browser':''}</div>
+ <div class="results">${cards||'<div class="empty">'+empty+'<a class="more" href="#home">Torna al dizionario</a></div>'}</div>
+ ${np>1?`<div class="navpages"><button data-page="-1" ${page===0?'disabled':''}>Precedente</button><span>${page+1} di ${np}</span><button data-page="1" ${page===np-1?'disabled':''}>Successiva</button></div>`:''}`;
+}
+function about(){
+ content.innerHTML=`<article class="essay"><div class="label">Il progetto</div><h1>A bell bell</h1>
+ <p>«A bèlle bèlle» vuol dire «piano piano». È l’invito che rivolgiamo a chi sfoglia questo dizionario del dialetto di Castellaneta.</p>
+ <div class="actions">${playBtn('P0687')}<button class="more" data-open="P0687">Bèlle, bèlle (a)</button></div>
+ <p>Non sappiamo se l’ipotesi forte del relativismo linguistico sia giusta. La ricerca empirica, su questo dibattito, non si è ancora espressa inequivocabilmente.</p>
+ <p>Sentiamo, però, l’evidenza di una versione più debole, più umile, di questa posizione. Le parole e i modi di dire distintivi di una comunità ne rivelano gli usi e i modi di pensare, cioè la sua cultura.</p>
+ <p>Crediamo, con la stessa fermezza, che questa cultura possa arricchire la vita di ognuno di noi. Per questo, abbiamo deciso di comporre un dizionario del nostro dialetto, il castellanetano.</p>
+ <p>Buona lettura, <i>a bell bell!</i></p>
+ <h2>Come consultarlo</h2>
+ <p class="small">Cerca una parola anche senza accenti, il significato in italiano o un’espressione. La ricerca comprende le definizioni e gli esempi. Le voci con la stessa grafia sono raccolte insieme. Il segnalibro conserva le tue scelte in questo browser.</p>
+ <h2>Le registrazioni</h2><p class="small">Questa edizione di prova comprende 3.296 schede e 1.005 registrazioni. Per 124 audio l’abbinamento è stato confermato a mano. Per gli altri 881 è ancora da verificare. Le grafie e le definizioni del testo di partenza sono in corso di revisione.</p>
+ <h2><a href="#storie">Un altro modo di pensare</a></h2><p class="small">Brevi riflessioni suggerite dalle parole del dizionario. Sono letture personali, distinte dalle definizioni e dalle etimologie.</p></article>`
+}
+function section(){
+ if(route==='home')home();
+ else if(route==='progetto')about();
+ else if(route==='storie')content.innerHTML='<div class="topline"><h1>Un altro modo di pensare</h1></div><p>Sei letture personali, a partire dalle parole del dizionario.</p>'+cards(6);
+ else if(route==='modi')content.innerHTML='<div class="topline"><h1>Modi di dire</h1><button class="plain" id="randomPhrase">'+ico('shuffle')+' Un modo di dire a caso</button></div><p class="small" style="margin-bottom:24px">Espressioni e proverbi dal dizionario. Quando disponibile, l’audio riproduce la parola indicata.</p>'+phrases.map(([id,a,b],i)=>`<article class="phrase" id="frase${i}"><div><h2>«${a}»</h2><p>${b}</p><button class="more" data-open="${id}">${rec.get(id).t}</button></div>${playBtn(byId.get(id).a)}${saveBtn(id)}</article>`).join('');
+ else renderList()
+}
+function openWord(id){
+ const w=byId.get(id);if(!w)return;
+ if(!modal.open)dialogOpener=document.activeElement;
+ stop();toast.textContent='';
+ const related=w.id==='P0060'?'P0687':w.id==='P0687'?'P0060':null;
+ const data=dayData.find(x=>x[0]===w.id);
+ const inside=w.senses.map((s,i)=>{
+ let t=esc(s.d);
+ if(data&&w.id==='P1982')t='sost. m. (lat. <i>glomus, eris</i>) Gomitolo.<blockquote><p>«Tègne nu gnuèmmere ’ngànne.»</p><span>Ho un nodo alla gola.</span></blockquote><i>Ci te l’à dìtte a tè ca né tègne dòte? Tègne nu gnuèmmere d’àzza strefelète.</i> Chi l’ha detto a te che non ho dote? Ho un gomitolo di cotone sfilato, già usato.<br>Plurale <i>i gnòmmere</i>, i gomitoli.';
+ return `<section class="sense">${w.senses.length>1?`<div class="label">Accezione ${i+1}${playBtn(s.a?s.id:null)}</div>`:''}<div class="meaning">${t}</div>
+ ${s.a===1?'<p class="small">Abbinamento audio da verificare.</p>':''}</section>`
+ }).join('');
+ const prev=all[(w.index+all.length-1)%all.length],next=all[(w.index+1)%all.length];
+ document.body.append(toast);
+ modal.innerHTML=`<div class="inside"><div class="row"><div class="label">Dizionario</div><div class="actions">${saveBtn(w.id)}<button id="copy" class="save" aria-label="Copia link alla voce" title="Copia link alla voce" data-id="${w.id}">${ico('copy')}</button><button id="shut" class="round" aria-label="Chiudi">${ico('close')}</button></div></div>
+ <div class="modalTitle"><div class="playPair"><h2 id="entryTitle">${esc(w.t)}</h2>${w.senses.length===1?playBtn(w.a):''}</div></div>${inside}
+ ${related?'<div class="actions" style="margin-top:20px">Vedi anche <button class="more" data-open="'+related+'">'+rec.get(related).t+'</button>'+playBtn(byId.get(related).a)+'</div>':''}
+ <div class="nextword"><button data-open="${prev.id}"><small>Precedente</small>${esc(prev.t)}</button><button data-open="${next.id}"><small>Successiva</small>${esc(next.t)}</button></div></div>`;
+ if(!modal.open)modal.showModal();modal.scrollTop=0;$('#shut').focus({preventScroll:true})
+}
+modal.addEventListener('close',()=>{stop();document.body.append(toast);toast.textContent='';if(dialogOpener?.isConnected)dialogOpener.focus({preventScroll:true});if(location.hash.startsWith('#voce/'))history.replaceState(null,'','#home')});
+modal.onclick=e=>{if(e.target===modal&&e.clientX!==0)modal.close()};
+function menu(show){$('#nav').classList.toggle('open',show);$('#menu').setAttribute('aria-expanded',show);$('#menu').setAttribute('aria-label',show?'Chiudi menu':'Apri menu');$('#menu').innerHTML=ico(show?'close':'menu')}
+function draw(typing=false){
+ const parts=location.hash.slice(1).split('/');let value='';
+ try{value=decodeURIComponent(parts.slice(1).join('/'))}catch{}
+ const deep=parts[0]==='voce'&&byId.has(value);
+ route=['cerca','indice','modi','salvate','storie','progetto'].includes(parts[0])?parts[0]:'home';
+ arg=route==='indice'&&/^[A-Z]$/.test(value)?value:route==='cerca'?value:'';
+ if(!typing){if(modal.open)modal.close();onlyAudio=false;input.value=route==='cerca'?arg:'';menu(false);window.scrollTo(0,0)}
+ page=0;stop();
+ $('#clear').hidden=!input.value;$('kbd').hidden=!!input.value;
+ document.body.classList.toggle('compact',route!=='home');
+ $('[data-area="home"]').href='#home';
+ $$('[data-area]').forEach(a=>{const current=(route==='indice'||route==='cerca')?'home':route==='storie'?'progetto':route;if(a.dataset.area===current)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ $$('.letters a').forEach(l=>l.classList.toggle('chosen',route==='indice'&&l.dataset.letter===arg));
+ section();if(deep)openWord(value);
+}
+function search(live){
+ const val=input.value.trim(),target=val?'#cerca/'+encodeURIComponent(val):'#home';
+ if(location.hash!==target)history[live&&route==='cerca'?'replaceState':'pushState'](null,'',target);
+ if(!val)onlyAudio=false;
+ draw(true);window.scrollTo(0,0)
+}
+$('#letters').innerHTML='<a href="#indice" class="index" data-letter="" aria-label="Indice completo">'+ico('book')+'Indice A–Z</a>'+[...new Set(all.map(w=>w.letter))].map(l=>'<a href="#indice/'+l+'" data-letter="'+l+'">'+l+'</a>').join('');
+input.oninput=()=>search(true);
+$('#form').onsubmit=e=>{e.preventDefault();if(!input.value.trim()){input.focus();return}search(false);input.blur()};
+$('#clear').onclick=()=>{input.value='';search(false);input.focus({preventScroll:true})};
+window.onhashchange=()=>draw();
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button,a');
+ if(!e.target.closest('nav,#menu')&&$('#nav').classList.contains('open'))menu(false);
+ if(!b)return;
+ if(b.matches('a')&&b.hash===location.hash){menu(false);window.scrollTo(0,0)}
+ if(b.dataset.open)openWord(b.dataset.open);
+ else if(b.dataset.save)toggleSave(b.dataset.save);
+ else if(b.dataset.play)play(b.dataset.play);
+ else if(b.dataset.page){stop();page+=Number(b.dataset.page);renderList();window.scrollTo(0,0)}
+ else switch(b.id){
+ case 'menu':menu(!$('#nav').classList.contains('open'));break;
+ case 'shut':modal.close();break;
+ case 'copy':{const url=location.href.split('#')[0]+'#voce/'+b.dataset.id;try{await navigator.clipboard.writeText(url);say('Link copiato')}catch{prompt('Copia il link alla voce',url)}break}
+ case 'shuffle':stop();shuffleIndex+=3;$('#minis').innerHTML=miniList();break;
+ case 'random':{const list=all.filter(w=>(!onlyAudio||w.a)&&(route!=='salvate'||saved.has(w.id))&&(route!=='indice'||!arg||w.letter===arg)&&(route!=='cerca'||rank(w,norm(arg),arg)<99));if(list.length)openWord(list[Math.floor(Math.random()*list.length)].id);else say('Nessuna parola disponibile');break}
+ case 'randomPhrase':$('#frase'+Math.floor(Math.random()*phrases.length)).scrollIntoView({block:'center'});break
+ }
+});
+document.addEventListener('change',e=>{if(e.target.id==='audioOnly'){onlyAudio=e.target.checked;page=0;stop();renderList();$('#audioOnly').focus({preventScroll:true})}});
+document.onkeydown=e=>{if(modal.open)return;if(e.key==='/'&&e.target!==input&&!e.metaKey&&!e.ctrlKey){e.preventDefault();input.focus();input.select()}if(e.key==='Escape'){menu(false);if(e.target===input){input.value='';search(false);input.blur()}}};
+draw();
