@@ -142,6 +142,8 @@ function about(){
  <p>Buona lettura, <i>a bell bell!</i></p>
  <h2>Come consultarlo</h2>
  <p class="small">Cerca una parola anche senza accenti, il significato in italiano o un’espressione. La ricerca comprende le definizioni e gli esempi. Le voci con la stessa grafia sono raccolte insieme. Il segnalibro conserva le tue scelte in questo browser.</p>
+ <h2>La fotografia</h2>
+ <p class="small"><a class="more" target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Photo_View_of_Castellaneta_taken_from_the_bottom_of_the_Gravina_1930_-_Touring_Club_Italiano_s06059-01.jpg">Veduta di Castellaneta presa dal fondo della Gravina</a>, 1930. Fotografo ignoto. Archivio Storico del Touring Club Italiano, s.06059-01. Fotografia del Touring Club Italiano, via Wikimedia Commons, con licenza <a class="more" target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/4.0/deed.it">CC BY-SA 4.0</a>. La scansione è riprodotta integralmente.</p>
  <h2>Le registrazioni</h2><p class="small">Questa edizione di prova comprende 3.296 schede e 1.005 registrazioni. Per 124 audio l’abbinamento è stato confermato a mano. Per gli altri 881 è ancora da verificare. Le grafie e le definizioni del testo di partenza sono in corso di revisione.</p>
  <h2><a href="#storie">Un altro modo di pensare</a></h2><p class="small">Brevi riflessioni suggerite dalle parole del dizionario. Sono letture personali, distinte dalle definizioni e dalle etimologie.</p></article>`
 }
