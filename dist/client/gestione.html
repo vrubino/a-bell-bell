@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gestione · A bell bell</title><meta name="robots" content="noindex">
+<link rel="icon" href="ab.svg"><link rel="stylesheet" href="stile.css"><link rel="stylesheet" href="gestione.css">
+<script defer src="voci.js"></script><script defer src="archivio.js"></script><script defer src="gestione.js"></script>
+</head><body>
+<header><div class="wrap bar"><a class="brand" href="./"><img src="marchio.svg" alt="A bell bell"></a><a class="back" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 6q-5-3-10-1v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Dizionario</a></div></header>
+<main><div class="band"><div class="wrap row"><h1>Gestione</h1><button id="new" class="primary" hidden></button></div></div>
+<p class="wrap" id="loading" role="status">Apro l’archivio…</p>
+<div id="desk" hidden>
+<nav class="switch" aria-label="Gestione"><div class="wrap"><a href="#voci" id="words">Voci</a><a href="#storie" id="essays">Approfondimenti</a></div></nav>
+<div class="wrap workspace">
+<aside><h2 id="filterTitle">Archivio</h2><div id="filters"></div></aside>
+<section class="listing"><div class="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="find" aria-label="Cerca nell’archivio" autocomplete="off"></div>
+<div class="row sort"><span id="amount" role="status"></span><select id="sort" aria-label="Ordina"><option value="az">Ordine alfabetico</option><option value="time">Ultime modifiche</option></select></div>
+<div id="list"></div><div class="navpages" id="pages"></div>
+</section></div></div></main>
+<dialog id="edit" aria-labelledby="heading"></dialog><div id="toast" role="status"></div>
+</body></html>

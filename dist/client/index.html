@@ -6,17 +6,17 @@
 <meta name="description" content="Cerca nel dialetto di Castellaneta, ascolta le pronunce e scopri le storie delle parole.">
 <meta name="theme-color" content="#103fa3">
 <link rel="icon" href="ab.svg"><link rel="preload" href="serifi.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="stile.css">
-<script defer src="voci.js"></script><script defer src="app.js"></script>
+<script defer src="voci.js"></script><script defer src="archivio.js"></script><script defer src="app.js"></script>
 </head>
 <body>
 <a href="#main" class="skip">Vai al contenuto</a>
 <header><div class="wrap bar">
 <a class="brand" href="#home"><img src="marchio.svg" width="2172" height="460" alt="A bell bell"></a>
-<nav id="nav" aria-label="Navigazione principale"><a href="#home" data-area="home">Dizionario</a><a href="#modi" data-area="modi">Modi di dire</a><a href="#progetto" data-area="progetto">Il progetto</a></nav>
+<nav id="nav" aria-label="Navigazione principale"><a href="#home" data-area="home">Dizionario</a><a href="#modi" data-area="modi">Modi di dire</a><a href="#progetto" data-area="progetto">Il progetto</a><a id="manage" hidden href="gestione.html">Gestione</a></nav>
 <a href="#salvate" id="savedLink" data-area="salvate"><span data-icon="save"></span><span>Salvate</span></a>
 <button id="menu" aria-label="Apri menu" aria-expanded="false" aria-controls="nav" data-icon="menu"></button>
 </div></header>
-<main id="main">
+<main id="main"><p id="offline" role="alert" hidden>Archivio temporaneamente non disponibile. Stai consultando la versione iniziale. <a href="./">Riprova</a></p>
 <div id="sky">
 <div class="wrap">
 <figure class="cartolina">

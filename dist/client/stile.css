@@ -198,3 +198,9 @@ body:not(.compact) .heroCopy{width:51%;padding:clamp(54px,5.25vw,80px) 0}
 @media(max-width:890px){.cartolina{width:41%}.bar .brand img{width:154px}.heroCopy h1{font-size:clamp(3.1rem,6.6vw,3.8rem)}.cartolina figcaption a{display:none}body:not(.compact) .heroCopy{width:55%}.suggestions{gap:9px;font-size:.85rem}kbd{display:none}}
 @media(max-width:720px){#sky .wrap{display:flex;flex-direction:column}.cartolina{position:static;transform:rotate(1.6deg);align-self:center;order:2;width:min(78%,310px);margin:0 auto 27px;padding:7px}.cartolina figcaption{font-size:1rem;margin-top:.3em;justify-content:center}body:not(.compact) .heroCopy{width:100%;padding:23px 0 0}.heroCopy h1{font-size:clamp(2.8rem,11.8vw,3.45rem);margin-bottom:20px}.suggestions{margin:0 auto;padding:10px 0 19px;width:100%;font-size:.85rem;gap:10px}.bar .brand img{width:168px}.bar{height:68px}.compact #sky{background:var(--blue)}.compact .heroCopy form{width:100%}.compact .heroCopy{display:block}}
 @media(max-width:365px){.suggestions{font-size:.76rem;gap:8px}.cartolina{width:81%}}
+
+.editword{font-size:.92rem;color:var(--blue);text-decoration:underline;text-underline-offset:4px;display:inline-block;margin-top:12px}
+.meaning,.note p{white-space:pre-line;overflow-wrap:anywhere}
+#offline{text-align:center;background:#ffedc4;padding:12px}#offline a{text-decoration:underline}
+@media(min-width:721px) and (max-width:1040px){.bar{gap:16px}.bar nav{gap:16px}.bar nav a,#savedLink{font-size:.87rem}#savedLink{padding-left:12px}.bar .brand img{width:148px}}
+@media(min-width:721px) and (max-width:850px){#savedLink span:last-child{display:none}.bar nav{gap:13px}}
