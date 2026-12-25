@@ -147,9 +147,12 @@ dialog::backdrop{background:#081c46a1}
 .sense .small{margin-top:14px;font-size:.9rem}
 .sense .play{margin-left:8px}
 .nextword{display:flex;justify-content:space-between;gap:16px;margin-top:28px;padding-top:18px;border-top:1px solid var(--line)}
-.nextword button{display:block;text-align:left;font:1.3rem var(--serif);color:var(--blue);overflow-wrap:anywhere}
+.nextword button{display:block;flex:1;min-width:0;min-height:44px;text-align:left;font:1.3rem var(--serif);color:var(--blue);overflow-wrap:anywhere}
 .nextword button:last-child{text-align:right}
-.nextword small{display:block;font:500 .9rem DM;color:var(--mute)}
+.nextword small{display:flex;align-items:center;gap:7px;margin-bottom:4px;font:500 .9rem DM;color:var(--mute)}
+.nextword button:last-child small{justify-content:flex-end}
+.nextword kbd{display:inline-grid;place-items:center;min-width:25px;height:23px;background:#fffefa;border-color:#c3d0e6;color:var(--blue);font:1rem/1 Arial,sans-serif}
+.nextword button:hover kbd{background:var(--blue);border-color:var(--blue);color:white}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;z-index:10;padding:10px 18px;border-radius:18px;pointer-events:none;max-width:90%;width:max-content}
 #toast:empty{display:none}
 dialog #toast{position:sticky;display:table;margin:auto;transform:none;bottom:12px}

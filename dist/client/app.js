@@ -159,6 +159,7 @@ function section(){
 function openWord(id){
  const w=byId.get(id);if(!w)return;
  if(!modal.open)dialogOpener=document.activeElement;
+ else if(location.hash.startsWith('#voce/'))history.replaceState(null,'','#voce/'+id);
  stop();toast.textContent='';
  const related=w.id==='P0060'?'P0687':w.id==='P0687'?'P0060':null;
  const data=dayData.find(x=>x[0]===w.id);
@@ -174,7 +175,7 @@ function openWord(id){
  modal.innerHTML=`<div class="inside"><div class="row"><div class="label">Dizionario</div><div class="actions">${saveBtn(w.id)}<button id="copy" class="save" aria-label="Copia link alla voce" title="Copia link alla voce" data-id="${w.id}">${ico('copy')}</button><button id="shut" class="round" aria-label="Chiudi">${ico('close')}</button></div></div>
  <div class="modalTitle"><div class="playPair"><h2 id="entryTitle">${esc(w.t)}</h2>${w.senses.length===1?playBtn(w.a):''}</div></div>${inside}
  ${related?'<div class="actions" style="margin-top:20px">Vedi anche <button class="more" data-open="'+related+'">'+esc(rec.get(related).t)+'</button>'+playBtn(byId.get(related).a)+'</div>':''}
- <div class="nextword"><button data-open="${prev.id}"><small>Precedente</small>${esc(prev.t)}</button><button data-open="${next.id}"><small>Successiva</small>${esc(next.t)}</button></div></div>`;
+ <div class="nextword"><button data-open="${prev.id}" aria-keyshortcuts="ArrowLeft"><small><kbd aria-hidden="true">←</kbd>Precedente</small>${esc(prev.t)}</button><button data-open="${next.id}" aria-keyshortcuts="ArrowRight"><small>Successiva<kbd aria-hidden="true">→</kbd></small>${esc(next.t)}</button></div></div>`;
  if(!modal.open)modal.showModal();modal.scrollTop=0;$('#shut').focus({preventScroll:true})
 }
 modal.addEventListener('close',()=>{stop();document.body.append(toast);toast.textContent='';if(dialogOpener?.isConnected)dialogOpener.focus({preventScroll:true});if(location.hash.startsWith('#voce/'))history.replaceState(null,'','#home')});
@@ -227,6 +228,15 @@ document.addEventListener('click',async e=>{
  }
 });
 document.addEventListener('change',e=>{if(e.target.id==='audioOnly'){onlyAudio=e.target.checked;page=0;stop();renderList();$('#audioOnly').focus({preventScroll:true})}});
+modal.addEventListener('keydown',e=>{
+ if(!modal.open||e.defaultPrevented||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+ if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+ if(e.target.isContentEditable||e.target.closest('input,textarea,select,audio,video,[role="slider"],[role="textbox"]'))return;
+ const control=modal.querySelector('.nextword [aria-keyshortcuts="'+e.key+'"]');
+ if(!control)return;
+ e.preventDefault();
+ openWord(control.dataset.open);
+});
 document.onkeydown=e=>{if(modal.open)return;if(route!=='quiz'&&e.key==='/'&&e.target!==input&&!e.metaKey&&!e.ctrlKey){e.preventDefault();input.focus();input.select()}if(e.key==='Escape'){menu(false);if(e.target===input){input.value='';search(false);input.blur()}}};
 draw();
 
