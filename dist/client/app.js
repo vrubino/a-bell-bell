@@ -147,7 +147,9 @@ function about(){
  <h2>Le registrazioni</h2><p class="small">Questa edizione di prova comprende ${fmt(items.length)} schede e ${fmt(totAudio)} registrazioni. Abbinamenti confermati: ${fmt(verified)}. Da verificare: ${fmt(totAudio-verified)}. Le grafie e le definizioni del testo di partenza sono in corso di revisione.</p>
  <h2><a href="#storie">Un altro modo di pensare</a></h2><p class="small">Brevi riflessioni suggerite dalle parole del dizionario. Sono letture personali, distinte dalle definizioni e dalle etimologie.</p></article>`
 }
+const showQuiz=makeQuiz({rec,content,esc,playBtn,stop});
 function section(){
+ if(route==='quiz')return showQuiz();
  if(route==='home')home();
  else if(route==='progetto')about();
  else if(route==='storie')content.innerHTML='<div class="topline"><h1>Un altro modo di pensare</h1></div><p>Letture personali, a partire dalle parole del dizionario.</p>'+cards(stories.length);
@@ -182,11 +184,13 @@ function draw(typing=false){
  const parts=location.hash.slice(1).split('/');let value='';
  try{value=decodeURIComponent(parts.slice(1).join('/'))}catch{}
  const deep=parts[0]==='voce'&&byId.has(value);
- route=['cerca','indice','modi','salvate','storie','progetto'].includes(parts[0])?parts[0]:'home';
+ route=['cerca','indice','modi','quiz','salvate','storie','progetto'].includes(parts[0])?parts[0]:'home';
  arg=route==='indice'&&/^[A-Z]$/.test(value)?value:route==='cerca'?value:'';
  if(!typing){if(modal.open)modal.close();onlyAudio=false;input.value=route==='cerca'?arg:'';menu(false);window.scrollTo(0,0)}
  page=0;stop();
  $('#clear').hidden=!input.value;$('kbd').hidden=!!input.value;
+ document.body.classList.toggle('playing',route==='quiz');
+ document.title=route==='quiz'?'Ce vòle dì? · Quiz · A bell bell':'A bell bell · Dizionario castellanetano';
  document.body.classList.toggle('compact',route!=='home');
  $('[data-area="home"]').href='#home';
  $$('[data-area]').forEach(a=>{const current=(route==='indice'||route==='cerca')?'home':route==='storie'?'progetto':route;if(a.dataset.area===current)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
@@ -223,7 +227,7 @@ document.addEventListener('click',async e=>{
  }
 });
 document.addEventListener('change',e=>{if(e.target.id==='audioOnly'){onlyAudio=e.target.checked;page=0;stop();renderList();$('#audioOnly').focus({preventScroll:true})}});
-document.onkeydown=e=>{if(modal.open)return;if(e.key==='/'&&e.target!==input&&!e.metaKey&&!e.ctrlKey){e.preventDefault();input.focus();input.select()}if(e.key==='Escape'){menu(false);if(e.target===input){input.value='';search(false);input.blur()}}};
+document.onkeydown=e=>{if(modal.open)return;if(route!=='quiz'&&e.key==='/'&&e.target!==input&&!e.metaKey&&!e.ctrlKey){e.preventDefault();input.focus();input.select()}if(e.key==='Escape'){menu(false);if(e.target===input){input.value='';search(false);input.blur()}}};
 draw();
 
 }
