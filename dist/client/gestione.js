@@ -1,4 +1,11 @@
 'use strict';
+const essays=[
+['P0060','A bèlle bèlle','Per dire «piano piano» si ripete la parola che ricorda il bello. A noi piace sentirci un invito a prendere tempo, a godere del gesto mentre lo si compie.'],
+['P1982','Gnuèmmere','In italiano ci viene un nodo alla gola. A Castellaneta può salirci un gomitolo intero. Viene da chiedersi quale filo tirare per riuscire a parlare.'],
+['P1512','Defresckè','Con lo stesso verbo si può dare refrigerio e offrire suffragio. In «Defrìscke i muèrte» il sollievo che si augura ai morti è quasi fisico.'],
+['P2185','Lèmete','Il confine tra due campi dà un luogo preciso alla parola «limite». Lo si può raggiungere a piedi, riconoscere e attraversare.'],
+['P2594','Mmèrse','Si può mettere qualcosa alla rovescia. Ma se a essere all’ammèrse è una testa, allora si sta parlando di una persona che si accende facilmente.'],
+['P3035','’Ngànne','Come un boccone rimasto in gola, anche un progetto può andare di traverso. Il racconto di un contrattempo comincia da una sensazione familiare.']];
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'‘’ʼ]/g,'').trim();
 const num=n=>n.toLocaleString('it-IT',{useGrouping:'always'});
@@ -57,7 +64,7 @@ function edit(r){
  modal.innerHTML='<form><div class="row"><h2 id="heading">'+heading+'</h2><button class="x" type="button" aria-label="Chiudi">'+icon('close')+'</button></div>'+
  '<label for="title">'+(story?'Titolo':'Parola o espressione')+'</label><input type="text" required maxlength="110" id="title" value="'+esc(r.title)+'"><p class="fine" id="same"></p>'+
  '<label for="body">'+(story?'Testo':'Definizione ed esempi')+'</label><textarea id="body" required maxlength="12000" rows="'+(story?9:5)+'">'+esc(r.body)+'</textarea>'+
- (story?'<label for="word">Voce collegata</label><input id="word" required autocomplete="off" placeholder="Cerca e scegli una voce…" value="'+esc(word?.title)+'"><div id="matches"></div><p class="fine" id="chosen"></p>':audioSection)+
+ (story?'<label for="word">Voce collegata</label><p class="fine">Il testo pubblicato apparirà nella scheda della voce scelta.</p><input id="word" required autocomplete="off" placeholder="Cerca e scegli una voce…" value="'+esc(word?.title)+'"><div id="matches"></div><p class="fine" id="chosen"></p>':audioSection)+
  '<p id="message" role="alert"></p><div class="bottom"><button type="button" class="cancel">Annulla</button>'+(story?'<button class="secondary" value="draft">'+(r.published?'Ritira e salva in bozza':'Salva bozza')+'</button><button class="primary" value="public">'+(r.published?'Aggiorna':'Pubblica')+'</button>':'<button class="primary">Salva voce</button>')+'</div></form>';
  const form=$('#edit form'),message=$('#message');
  form.oninput=()=>{dirty=true;message.textContent=''};
@@ -99,7 +106,7 @@ function edit(r){
   if(isStory){
    if(!word){message.textContent='Seleziona la voce dall’elenco.';return}
    x.word=word.id;x.published=e.submitter?.value==='public';
-   if(r.published&&!x.published&&!confirm('Ritirare questo testo dalla sezione «Un altro modo di pensare»?'))return;
+   if(r.published&&!x.published&&!confirm('Ritirare questo testo dalla scheda della voce?'))return;
   }else{
    if(fresh&&items.some(a=>a.n===norm(x.title))&&!confirm('Questa parola esiste già. Aggiungere una nuova accezione?'))return;
    x.note=$('#note').value;x.review=$('#review').checked;x.verified=$('#verified').checked;x.restore=!!$('#restore')?.checked;
@@ -123,7 +130,7 @@ function edit(r){
  }
 }
 async function boot(){
- const d=await readArchive();
+ const d=await readArchive(essays);
  if(!d.editor){$('#loading').innerHTML=(d.unavailable?'Archivio non disponibile. <a href="gestione.html">Riprova</a>':'La gestione è riservata al proprietario del dizionario. <a href="./">Torna al dizionario</a>');return}
  items=d.items.map(prepare);editions=d.editions.map(prepare);
  $('#loading').hidden=true;$('#desk').hidden=$('#new').hidden=false;

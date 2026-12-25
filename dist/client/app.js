@@ -49,7 +49,7 @@ const dayData=[
 ['P0840','ver. tr.','Calcolare, stimare, apprezzare.','No u scì calculànne.','Non gli badare.'],
 ['P0715','agg. f.','Buona, brava.','Stàtte bòne!','Stai bene, ciao!']];
 const phrases=[...dayData.map(([id,,,a,b])=>[id,a,b]),['P0407','I uèj vènene a cavàdde e se ne vòne all’appète.','I guai arrivano a cavallo e se ne vanno a piedi.'],['P3035','’Ng’è ’ngappète ’ngànne.','Gli è andato di traverso, il piano è andato a vuoto.'],['P0799','L’anemèle se càccene ca scòpe, i crestiène ca màla cère.','Gli animali si cacciano con la scopa, le persone con uno sguardo malevolo.'],['P1895','Stè o frìscke.','Sta in galera.'],['P3480','I parìte né tènene rècchj e sèntene.','I muri, anche se non hanno orecchie, sentono.'],['P2069','Ci né tène a chèpe, à tenè i jàmme.','Se la testa non funziona, dovranno sopperire le gambe.'],['P0997','Né mòre u carucchière, ci né nàsce u sciambagnòne.','Non muore lo spilorcio se non nasce lo spendaccione.'],['P1521','Quànne u dènde tuculèsce, te l’à terè.','Quando il dente dondola, bisogna toglierlo.']];
-const stories=editions.filter(r=>r.published).map(r=>[r.word,esc(r.title),esc(r.body)]);
+const published=editions.filter(r=>r.published);
 const listening=[['P1765','Favonio, vento caldo e soffocante'],['P1768','Focaccia'],['P1079','Rosato, color ciliegia'],['P2719','Chiocciola'],['P1101','La sommità croccante del pane'],['P1886','Friselle'],['P0736','Mazzo di fiori'],['P0923','Graticcio di canne'],['P0815','Caffè, bar'],['P0703','Bianco'],['P1895','Fresco'],['P0687','Piano piano']];
 const date=new Date(),today=Math.round((Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())-Date.UTC(2026,11,24))/86400000);
 let origin=today;
@@ -85,7 +85,6 @@ function miniList(){
  const available=listening.filter(l=>l[0]!==feature[0]);
  return [0,1,2].map(n=>{const [id,label]=available[(shuffleIndex+n)%available.length];return `<div class="mini">${playBtn(id)}<button class="head" data-open="${id}"><strong>${esc(rec.get(id).t)}</strong><small>${textChanged(id)?esc(rec.get(id).d.slice(0,75)):label}</small></button>${saveBtn(id)}</div>`}).join('')
 }
-function cards(n){return '<div class="cards">'+stories.slice(0,n).map(([id,t,s])=>`<article class="note"><h3>${t}</h3><p>${s}</p><button class="more" data-open="${id}">Leggi la voce</button></article>`).join('')+'</div>'}
 function home(){
  const [id,gram,def,ex,tr]=feature;const updated=textChanged(id);
  content.innerHTML=`<div class="homegrid"><section class="wordday">
@@ -95,8 +94,7 @@ function home(){
  <p><em class="gram">${updated?"":gram}</em>${updated?esc(rec.get(id).d.slice(0,160))+(rec.get(id).d.length>160?"…":""):def}</p>
  ${updated?"":"<blockquote><p>«"+ex+"»</p><span>"+tr+"</span></blockquote>"}</div>
  <button class="more" data-open="${id}">Leggi la voce</button></section>
- <section class="listen"><div class="row"><div class="label">${ico('wave')}Da ascoltare</div><button id="shuffle" class="plain">${ico('refresh')} Altre parole</button></div><div id="minis">${miniList()}</div></section></div>
- <section class="section"><div class="row"><h2>Un altro modo di pensare</h2><a href="#storie" class="more">Leggi tutto</a></div>${cards(3)}</section>`;
+ <section class="listen"><div class="row"><div class="label">${ico('wave')}Da ascoltare</div><button id="shuffle" class="plain">${ico('refresh')} Altre parole</button></div><div id="minis">${miniList()}</div></section></div>`;
 }
 function rank(w,n,q){
  if(w.t.toLowerCase()===q.toLowerCase())return 0;
@@ -144,15 +142,13 @@ function about(){
  <p class="small">Cerca una parola anche senza accenti, il significato in italiano o un’espressione. La ricerca comprende le definizioni e gli esempi. Le voci con la stessa grafia sono raccolte insieme. Il segnalibro conserva le tue scelte in questo browser.</p>
  <h2>La fotografia</h2>
  <p class="small"><a class="more" target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Photo_View_of_Castellaneta_taken_from_the_bottom_of_the_Gravina_1930_-_Touring_Club_Italiano_s06059-01.jpg">Veduta di Castellaneta presa dal fondo della Gravina</a>, 1930. Fotografo ignoto. Archivio Storico del Touring Club Italiano, s.06059-01. Fotografia del Touring Club Italiano, via Wikimedia Commons, con licenza <a class="more" target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/4.0/deed.it">CC BY-SA 4.0</a>. La scansione è riprodotta integralmente.</p>
- <h2>Le registrazioni</h2><p class="small">Questa edizione di prova comprende ${fmt(items.length)} schede e ${fmt(totAudio)} registrazioni. Abbinamenti confermati: ${fmt(verified)}. Da verificare: ${fmt(totAudio-verified)}. Le grafie e le definizioni del testo di partenza sono in corso di revisione.</p>
- <h2><a href="#storie">Un altro modo di pensare</a></h2><p class="small">Brevi riflessioni suggerite dalle parole del dizionario. Sono letture personali, distinte dalle definizioni e dalle etimologie.</p></article>`
+ <h2>Le registrazioni</h2><p class="small">Questa edizione di prova comprende ${fmt(items.length)} schede e ${fmt(totAudio)} registrazioni. Abbinamenti confermati: ${fmt(verified)}. Da verificare: ${fmt(totAudio-verified)}. Le grafie e le definizioni del testo di partenza sono in corso di revisione.</p></article>`
 }
 const showQuiz=makeQuiz({rec,content,esc,playBtn,stop});
 function section(){
  if(route==='quiz')return showQuiz();
  if(route==='home')home();
  else if(route==='progetto')about();
- else if(route==='storie')content.innerHTML='<div class="topline"><h1>Un altro modo di pensare</h1></div><p>Letture personali, a partire dalle parole del dizionario.</p>'+cards(stories.length);
  else if(route==='modi')content.innerHTML='<div class="topline"><h1>Modi di dire</h1><button class="plain" id="randomPhrase">'+ico('shuffle')+' Un modo di dire a caso</button></div><p class="small" style="margin-bottom:24px">Espressioni e proverbi dal dizionario. Quando disponibile, l’audio riproduce la parola indicata.</p>'+phrases.map(([id,a,b],i)=>`<article class="phrase" id="frase${i}"><div><h2>«${a}»</h2><p>${b}</p><button class="more" data-open="${id}">${esc(rec.get(id).t)}</button></div>${playBtn(byId.get(id).a)}${saveBtn(id)}</article>`).join('');
  else renderList()
 }
@@ -175,6 +171,7 @@ function openWord(id){
  modal.innerHTML=`<div class="inside"><div class="row"><div class="label">Dizionario</div><div class="actions">${saveBtn(w.id)}<button id="copy" class="save" aria-label="Copia link alla voce" title="Copia link alla voce" data-id="${w.id}">${ico('copy')}</button><button id="shut" class="round" aria-label="Chiudi">${ico('close')}</button></div></div>
  <div class="modalTitle"><div class="playPair"><h2 id="entryTitle">${esc(w.t)}</h2>${w.senses.length===1?playBtn(w.a):''}</div></div>${inside}
  ${related?'<div class="actions" style="margin-top:20px">Vedi anche <button class="more" data-open="'+related+'">'+esc(rec.get(related).t)+'</button>'+playBtn(byId.get(related).a)+'</div>':''}
+ ${published.filter(r=>byId.get(r.word)===w).map(r=>`<section class="sense"><h3>${esc(r.title)}</h3><div class="meaning">${esc(r.body)}</div></section>`).join('')}
  <div class="nextword"><button data-open="${prev.id}" aria-keyshortcuts="ArrowLeft"><small><kbd aria-hidden="true">←</kbd>Precedente</small>${esc(prev.t)}</button><button data-open="${next.id}" aria-keyshortcuts="ArrowRight"><small>Successiva<kbd aria-hidden="true">→</kbd></small>${esc(next.t)}</button></div></div>`;
  if(!modal.open)modal.showModal();modal.scrollTop=0;$('#shut').focus({preventScroll:true})
 }
@@ -185,7 +182,7 @@ function draw(typing=false){
  const parts=location.hash.slice(1).split('/');let value='';
  try{value=decodeURIComponent(parts.slice(1).join('/'))}catch{}
  const deep=parts[0]==='voce'&&byId.has(value);
- route=['cerca','indice','modi','quiz','salvate','storie','progetto'].includes(parts[0])?parts[0]:'home';
+ route=['cerca','indice','modi','quiz','salvate','progetto'].includes(parts[0])?parts[0]:'home';
  arg=route==='indice'&&/^[A-Z]$/.test(value)?value:route==='cerca'?value:'';
  if(!typing){if(modal.open)modal.close();onlyAudio=false;input.value=route==='cerca'?arg:'';menu(false);window.scrollTo(0,0)}
  page=0;stop();
@@ -194,7 +191,7 @@ function draw(typing=false){
  document.title=route==='quiz'?'Ce vòle dì? · Quiz · A bell bell':'A bell bell · Dizionario castellanetano';
  document.body.classList.toggle('compact',route!=='home');
  $('[data-area="home"]').href='#home';
- $$('[data-area]').forEach(a=>{const current=(route==='indice'||route==='cerca')?'home':route==='storie'?'progetto':route;if(a.dataset.area===current)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ $$('[data-area]').forEach(a=>{const current=(route==='indice'||route==='cerca')?'home':route;if(a.dataset.area===current)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  $$('.letters a').forEach(l=>l.classList.toggle('chosen',route==='indice'&&l.dataset.letter===arg));
  section();if(deep)openWord(value);
 }
