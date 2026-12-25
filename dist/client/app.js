@@ -133,7 +133,7 @@ function renderList(){
 function about(){
  content.innerHTML=`<article class="essay"><div class="label">Il progetto</div><h1>A bell bell</h1>
  <p>«A bèlle bèlle» vuol dire «piano piano». È l’invito che rivolgiamo a chi sfoglia questo dizionario del dialetto di Castellaneta.</p>
- <div class="actions">${playBtn('P0687')}<button class="more" data-open="P0687">Bèlle, bèlle (a)</button></div>
+ <div class="actions">${playBtn('P0060')}<button class="more" data-open="P0060">A bèlle bèlle</button></div>
  <p>Non sappiamo se l’ipotesi forte del relativismo linguistico sia giusta. La ricerca empirica, su questo dibattito, non si è ancora espressa inequivocabilmente.</p>
  <p>Sentiamo, però, l’evidenza di una versione più debole, più umile, di questa posizione. Le parole e i modi di dire distintivi di una comunità ne rivelano gli usi e i modi di pensare, cioè la sua cultura.</p>
  <p>Crediamo, con la stessa fermezza, che questa cultura possa arricchire la vita di ognuno di noi. Per questo, abbiamo deciso di comporre un dizionario del nostro dialetto, il castellanetano.</p>
