@@ -1,9 +1,11 @@
+const staticArchive=document.currentScript?.hasAttribute('data-static');
 const changes=new Map(),initial=new Map(entries.map(row=>[row[0],row]));
 function textChanged(id){return changes.has(id)&&changes.get(id).body!==initial.get(id)?.[2]}
 function audioPath(id){const r=changes.get(id);return r?.file?'/api/audio/'+id+'?v='+r.rev:'audio/'+id+'.mp3'}
 async function readArchive(essays=[]){
  let data={editor:false,records:[],unavailable:true};
- try{
+ if(staticArchive)data.unavailable=false;
+ else try{
   const res=await fetch('/api/archivio',{cache:'no-store',signal:AbortSignal.timeout(12000)});
   if(res.ok){const j=await res.json();if(Array.isArray(j.records))data=j}
  }catch{}

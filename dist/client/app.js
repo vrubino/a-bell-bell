@@ -35,7 +35,7 @@ const aside={'P0060':'a bell bell a belle belle','P0687':'a bell bell a belle be
 all.forEach((w,i)=>{w.index=i;w.d=norm(w.senses.map(s=>s.d).join(' '));w.alias=norm(aside[w.id]||'');w.compact=w.n.replaceAll(' ','')});
 const totAudio=items.filter(r=>r.audio).length,verified=items.filter(r=>r.audio===2).length;
 $('footer .wrap>span').textContent=fmt(items.length)+' schede · '+fmt(totAudio)+' pronunce';
-$('#manage').hidden=!editor;
+if($('#manage'))$('#manage').hidden=!editor;
 if(unavailable)$('#offline').hidden=false;
 const input=$('#q'),content=$('#content'),modal=$('#detail'),toast=$('#toast'),player=new Audio();
 let saved=new Set(),current='',route='',arg='',page=0,onlyAudio=false,shuffleIndex=0,toastTimer,dialogOpener;
