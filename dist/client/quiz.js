@@ -65,7 +65,8 @@ function makeQuiz({rec, content, esc, playBtn, stop}){
   if(!row||row.a!==2||changes.get(id)?.review||textChanged(id)||(changes.has(id)&&changes.get(id).title!==initial.get(id)?.[1]))return null;
   return {id,title:row.t,answer,options:[answer,b,c,d],example,translation};
  }).filter(Boolean).filter((q,i,all)=>all.findIndex(v=>v.title===q.title)===i);
- const storage='abb.quiz.1',size=10,letters='ABCD';
+ const storage='abb.quiz.2',board='abb.quiz.classifica',mine='abb.quiz.nome',lengths=[5,10,15],limit=60000,letters='ABCD';
+ let size=10,saved=null,asking=false;
  const shuffle=a=>{
    const copy=a.slice();
    for(let i=copy.length-1;i>0;i--){
@@ -74,37 +75,75 @@ function makeQuiz({rec, content, esc, playBtn, stop}){
    }
    return copy;
  };
- let deck=[],at=0;
+ // Una partita: le parole, a che punto siamo e, per ognuna, quando è comparsa (seen) e quanto ci si è messo (ms).
+ let deck=[],at=0,played=new Set();
  function persist(){
-  try{sessionStorage.setItem(storage,JSON.stringify({at,round:deck.map(q=>[q.id,q.order,q.pick])}))}catch{}
+  try{sessionStorage.setItem(storage,JSON.stringify({size,at,saved,round:deck.map(q=>[q.id,q.order,q.pick,q.seen,q.ms])}))}catch{}
  }
  function restore(){
   try{
    const state=JSON.parse(sessionStorage.getItem(storage));
-   if(!state||!Number.isInteger(state.at)||state.at<0||state.at>size||state.round.length!==size)return;
-   const loaded=state.round.map(([id,order,pick],i)=>{
+   if(!state||!lengths.includes(state.size)||!Number.isInteger(state.at)||state.at<0||state.at>state.size||state.round.length!==state.size)return;
+   const loaded=state.round.map(([id,order,pick,seen,ms],i)=>{
     const q=source.find(s=>s.id===id);
-    if(!q||!Array.isArray(order)||order.slice().sort().join(',')!=='0,1,2,3'||!Number.isInteger(pick)||pick< -1||pick>3||i<state.at&&pick===-1||i>state.at&&pick!==-1)throw Error();
-    return {...q,order,pick};
+    if(!q||!Array.isArray(order)||order.slice().sort().join(',')!=='0,1,2,3'||!Number.isInteger(pick)||pick< -1||pick>3||i<state.at&&pick===-1||i>state.at&&pick!==-1||!Number.isFinite(seen)||!Number.isFinite(ms))throw Error();
+    return {...q,order,pick,seen,ms};
    });
-   if(new Set(loaded.map(q=>q.id)).size===size){deck=loaded;at=state.at}
+   if(new Set(loaded.map(q=>q.id)).size===state.size){deck=loaded;at=state.at;size=state.size;saved=typeof state.saved==='string'?state.saved:null;loaded.forEach(q=>played.add(q.id))}
   }catch{}
  }
- function start(){
-  const last=new Set(deck.map(q=>q.id)), pool=shuffle(source);
-  const fresh=pool.filter(q=>!last.has(q.id));
-  deck=fresh.concat(pool.filter(q=>last.has(q.id))).slice(0,size).map(q=>({...q,order:shuffle([0,1,2,3]),pick:-1}));
-  at=0;persist();
+  function start(){
+  // Prima le parole che non sono ancora uscite; finite quelle, si ricomincia.
+  const pool=shuffle(source),fresh=pool.filter(q=>!played.has(q.id));
+  if(fresh.length<size)played=new Set();
+  deck=fresh.concat(pool.filter(q=>!fresh.includes(q))).slice(0,size).map(q=>({...q,order:shuffle([0,1,2,3]),pick:-1,seen:0,ms:0}));
+  deck.forEach(q=>played.add(q.id));
+  at=0;saved=null;persist();
+ }
+ // --- Classifica di questo dispositivo: conta la percentuale di risposte giuste; a pari merito, la media di secondi per parola.
+ const key=n=>n.trim().toLocaleLowerCase('it');
+ const better=(a,b)=>b.right*a.size-a.right*b.size||a.ms/a.size-b.ms/b.size||b.size-a.size||a.when-b.when;
+ function readBoard(){
+  try{
+   const rows=JSON.parse(localStorage.getItem(board)||'[]');
+   return rows.filter(r=>r&&typeof r.name==='string'&&r.name.trim()&&lengths.includes(r.size)&&Number.isInteger(r.right)&&r.right>=0&&r.right<=r.size&&Number.isFinite(r.ms)&&r.ms>=0&&Number.isFinite(r.when)).sort(better);
+  }catch{return []}
+ }
+ function writeBoard(rows){try{localStorage.setItem(board,JSON.stringify(rows));return true}catch{return false}}
+ function enter(name){
+  const row={name,size,right:score(),ms:time(),when:Date.now()},rows=readBoard(),old=rows.find(r=>key(r.name)===key(name));
+  // Per ogni nome resta solo la partita migliore.
+  const next=old&&better(old,row)<=0?rows:rows.filter(r=>r!==old).concat(row);
+  if(!writeBoard(next))return false;
+  try{localStorage.setItem(mine,name)}catch{}
+  saved=name;persist();return true;
+ }
+ const percent=r=>Math.round(100*r.right/r.size)+'%';
+ const pace=r=>(r.ms/r.size/1000).toLocaleString('it',{minimumFractionDigits:1,maximumFractionDigits:1})+' s';
+ function table(){
+  const rows=readBoard(),me=saved===null?null:key(saved);if(!rows.length)return '';
+  const line=(r,i)=>'<li'+(me===key(r.name)?' class="me"':'')+'><span class="q-place">'+(i+1)+'</span><span class="q-name">'+esc(r.name)+'</span><span class="q-pct">'+percent(r)+'</span><span class="q-detail">'+r.right+' su '+r.size+' · '+pace(r)+' a parola</span></li>';
+  const mineAt=rows.findIndex(r=>me===key(r.name));
+  return '<section class="q-board"><h3>Classifica</h3><p class="q-note">Vale per chi gioca su questo dispositivo. A pari punti vince il più veloce.</p><ol>'+rows.slice(0,10).map(line).join('')+(mineAt>9?line(rows[mineAt],mineAt):'')+'</ol>'+
+   (asking?'<p class="q-wipe">Cancellare tutti i punteggi? <button data-quiz="wipe">Cancella</button> <button data-quiz="keep">Annulla</button></p>':'<p class="q-wipe"><button data-quiz="ask">Azzera la classifica</button></p>')+'</section>';
+ }
+ function intro(){
+  return '<div class="q-intro"><h2 tabindex="-1" id="qFocus">Quante parole?</h2><div class="q-lengths" role="group" aria-labelledby="qFocus">'+lengths.filter(n=>n<=source.length).map(n=>'<button data-size="'+n+'"><b>'+n+'</b><span>parole</span></button>').join('')+'</div></div>'+table();
  }
  const gloss={
  P1512:'Rinfrescare, suffragare.', P1517:'Digerire, anche nel senso di sopportare qualcuno.', P1837:'Fischio o ronzio.', P1900:'Piccolo animale. In senso figurato, un furbacchione.', P1790a:'Filare. Può anche significare incrinare.', P2415:'Vicino a, in faccia, alla faccia di.', P2479:'Impiastro, anche nel senso di persona fastidiosa.', P2594:'Il rovescio, il contrario.', P2722:'Mondo, grande quantità o stato sociale.', P2849:'Anatra. In senso figurato, donna di piccola statura e grassoccia.', P3035:'In gola, al collo o di fronte.', P3182:'Nonno e nonna.', P3480:'Parete, muro a secco che divide i poderi.', P3545:'Prendere. Per una pianta, attecchire.', P3585:'Pensiero, idea, mente.', P2925:'Irrigidirsi. In senso figurato, morire.'
  };
- const right=q=>q.pick===0,score=()=>deck.filter(right).length;
+ const right=q=>q.pick===0,score=()=>deck.filter(right).length,time=()=>deck.reduce((t,q)=>t+q.ms,0);
  const check='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>';
  const cross='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>';
  function result(){
-   const points=score();
-   return '<div class="q-finish"><p class="q-caption">Risultato finale</p><h2 tabindex="-1" id="qFocus">'+points+' <i>su</i> '+size+'</h2><p>'+(points===10?'Le hai indovinate tutte!':points===1?'Hai indovinato una parola.':points===0?'Ripassa le parole e prova ancora.':'Hai indovinato '+points+' parole.')+'</p><button class="q-next" data-quiz="again">Gioca ancora</button></div>'+
+   const points=score(),row={size,right:points,ms:time()};
+   let name='';try{name=localStorage.getItem(mine)||''}catch{}
+   const mark=saved===null?null:readBoard(),place=mark?mark.findIndex(r=>key(r.name)===key(saved)):-1,best=place>=0?mark[place]:null;
+   const form=saved===null?'<form class="q-enter"><label for="qName">Come ti chiami?</label><div><input id="qName" maxlength="18" autocomplete="off" autocapitalize="words" spellcheck="false" value="'+esc(name)+'"><button class="q-next">Entra in classifica</button></div></form>':
+    '<p class="q-rank">'+(best&&better(best,{...row,when:best.when})<0?esc(saved)+', il tuo record resta '+best.right+' su '+best.size+': sei al posto '+(place+1)+'.':esc(saved)+', sei al posto '+(place+1)+' in classifica!')+'</p>';
+   return '<div class="q-finish"><p class="q-caption">Risultato finale</p><h2 tabindex="-1" id="qFocus">'+points+' <i>su</i> '+size+'</h2><p>'+(points===size?'Le hai indovinate tutte!':points===1?'Hai indovinato una parola.':points===0?'Ripassa le parole e prova ancora.':'Hai indovinato '+points+' parole.')+' In media '+pace(row)+' a parola.</p>'+form+'</div>'+(saved===null?'':table())+
+   '<div class="q-after"><button class="q-next" data-quiz="again">Altre '+size+' parole</button><button class="q-read" data-quiz="menu">Cambia lunghezza</button></div>'+
    '<div class="q-summary"><h3>Le parole della partita</h3>'+deck.map(q=>
    '<div class="q-line"><span class="q-symbol '+(right(q)?'good':'bad')+'" aria-label="'+(right(q)?'Corretta':'Errata')+'">'+(right(q)?check:cross)+'</span><div><button class="q-link" data-open="'+q.id+'">'+esc(q.title)+'</button><p>'+esc(q.answer)+'</p>'+(!right(q)?'<small>Hai scelto «'+esc(q.options[q.pick])+'»</small>':'')+'</div>'+playBtn(q.id)+'</div>').join('')+'</div>';
  }
@@ -124,11 +163,11 @@ function makeQuiz({rec, content, esc, playBtn, stop}){
     '<div class="q-choices" role="group" aria-label="Scegli il significato">'+choices+'</div>'+feedback;
  }
  function render(move=false){
-  if(source.length<size){content.innerHTML='<div class="q-mast"><h1>Ce vòle dì?</h1><p>Non ci sono abbastanza voci verificate per una partita.</p><a href="#home">Torna al dizionario</a></div>';return}
+  if(source.length<lengths[0]){content.innerHTML='<div class="q-mast"><h1>Ce vòle dì?</h1><p>Non ci sono abbastanza voci verificate per una partita.</p><a href="#home">Torna al dizionario</a></div>';return}
   if(!deck.length)restore();
-  if(!deck.length)start();
-  const finished=at===size;
-  content.innerHTML='<div class="q-mast"><h1>Ce vòle <em>dì?</em></h1>'+(finished?'':'<p>Scegli il significato della parola.</p>')+'</div><article class="q-paper">'+(finished?result():question(deck[at]))+'</article>';
+  const playing=deck.length>0,finished=playing&&at===size;
+  if(playing&&!finished&&!deck[at].seen){deck[at].seen=Date.now();persist()}
+  content.innerHTML='<div class="q-mast"><h1>Ce vòle <em>dì?</em></h1>'+(playing&&!finished?'<p>Scegli il significato della parola.</p>':'')+'</div><article class="q-paper">'+(!playing?intro():finished?result():question(deck[at]))+'</article>'+(playing&&!finished?'<p class="q-exit"><button data-quiz="menu">Esci dalla partita</button></p>':'');
   if(!move)return;
   const fb=document.getElementById('qFeedback');
   (fb||document.getElementById('qFocus')).focus({preventScroll:true});
@@ -136,13 +175,24 @@ function makeQuiz({rec, content, esc, playBtn, stop}){
   else if(fb.getBoundingClientRect().bottom>innerHeight-16)fb.scrollIntoView({block:'end'});
  }
  content.addEventListener('click',e=>{
-   const btn=e.target.closest('[data-quiz],[data-answer]');if(!btn)return;
+   const btn=e.target.closest('[data-quiz],[data-answer],[data-size]');if(!btn)return;
    const q=deck[at],action=btn.dataset.quiz;
-   if(action==='again'&&at===size){stop();start()}
+   if(btn.dataset.size){size=Number(btn.dataset.size);asking=false;stop();start()}
+   else if(action==='menu'){stop();deck=[];at=0;saved=null;asking=false}
+   else if(['ask','keep','wipe'].includes(action)){asking=action==='ask';if(action==='wipe')writeBoard([]);render();content.querySelector(asking?'[data-quiz="keep"]':'[data-quiz="ask"],[data-size],#qName')?.focus({preventScroll:true});return}
+   else if(action==='again'&&at===size){stop();asking=false;start()}
    else if(action==='next'&&q&&q.pick!==-1){stop();at++}
-   else if(btn.dataset.answer!==undefined&&q&&q.pick===-1){q.pick=Number(btn.dataset.answer)}
+   else if(btn.dataset.answer!==undefined&&q&&q.pick===-1){q.pick=Number(btn.dataset.answer);q.ms=Math.min(limit,Math.max(0,Date.now()-q.seen))}
    else return;
    persist();render(true);
+ });
+ content.addEventListener('submit',e=>{
+  if(!e.target.matches('.q-enter'))return;
+  e.preventDefault();
+  const input=e.target.querySelector('input'),name=input.value.replace(/\s+/g,' ').trim();
+  if(!name){input.focus();return}
+  if(!enter(name)){input.setCustomValidity('Questo browser non permette di salvare la classifica.');input.reportValidity();input.setCustomValidity('');return}
+  render();const rank=content.querySelector('.q-rank');rank.tabIndex=-1;rank.focus({preventScroll:true});
  });
  return render;
 }
