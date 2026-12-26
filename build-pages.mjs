@@ -3,6 +3,7 @@ import { mkdirSync, copyFileSync, readFileSync, writeFileSync, statSync } from '
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 
 const src = 'dist/client';
 const out = process.argv[2] || '_site';
@@ -19,7 +20,14 @@ for (const name of [
 const html = read('index.html').replace('src="archivio.js"', 'data-static src="archivio.js"')
   .replace(/<a id="manage"[^>]*>[^<]*<\/a>/, '');
 assert(html.includes('data-static src="archivio.js"') && !html.includes('gestione.html'));
-writeFileSync(join(out, 'index.html'), html);
+// Ogni file porta l'impronta del suo contenuto: dopo una modifica i browser non riusano la copia vecchia.
+const versione = name => name + '?v=' + createHash('sha256').update(readFileSync(join(out, name))).digest('hex').slice(0, 8);
+for (const name of ['finestre.js', 'vento.js']) {
+  const testo = read(name).replace(/'(\w+\.webp)'/g, (_, file) => `'${versione(file)}'`);
+  assert(testo.includes('.webp?v='), name);
+  writeFileSync(join(out, name), testo);
+}
+writeFileSync(join(out, 'index.html'), html.replace(/(src|href)="([\w-]+\.(?:css|js|webp|svg))"/g, (_, attributo, file) => `${attributo}="${versione(file)}"`));
 const context = { document: { currentScript: { hasAttribute: key => key === 'data-static' } } };
 const data = await runInNewContext(read('voci.js') + '\n' + read('archivio.js') +
   '\nreadArchive().then(r=>({...r, paths:r.items.filter(i=>i.audio).map(i=>audioPath(i.id))}))', context);
