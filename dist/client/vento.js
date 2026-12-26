@@ -98,7 +98,7 @@
 
   function disegna(t, dt = 0) {
     c.clearRect(-ox - 5, -oy - 5, largo + 10, alto + 10);
-    if (t) Finestre.disegna(c, dt);
+    if (t) Finestre.disegna(c, dt, s);
     stendi(t); vola(t); if (t) rotola(t);
   }
 

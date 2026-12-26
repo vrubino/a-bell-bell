@@ -234,6 +234,17 @@ const Finestre = (() => {
     } }
   };
 
+  // --- La cornice gialla della finestra aperta
+  const AGGIUNTE = new Set(['fritto', 'padella', 'vampa', 'foglia', 'fiore', 'nudo', 'rasoio', 'berretto', 'creta', 'tornio', 'vaso', 'tamburello', 'pulcino', 'piuma', 'terra', 'germoglio']);
+  const fermo = () => { for (const n in L.p) if (!AGGIUNTE.has(n)) timbra(n); };
+  const VICINI = { O: 'E', R: 'J' };                 // l'edera pende sulla O, la coda del gatto sulla R
+  function cornice(k, scala) {
+    const [ax, ay, aw, ah, tonda] = FINESTRE[k].a, g = 3 / scala, x = ax - 9 - g / 2, y = ay - 12 - g / 2, w = aw + 18 + g, h = ah + 25 + g;
+    c.strokeStyle = '#ffbf3d'; c.lineWidth = g; c.beginPath(); c.roundRect(x, y, w, h, tonda ? [w / 2, w / 2, 4 / scala, 4 / scala] : 4 / scala); c.stroke();
+    if (!VICINI[k] || VICINI[k] in vive) return;
+    c.save(); c.beginPath(); c.rect(x - g, y - g, w + 2 * g, h + 2 * g); c.rect(x + g, y + g, w - 2 * g, h - 2 * g); c.clip('evenodd'); L = FINESTRE[VICINI[k]]; fermo(); c.restore();
+  }
+
   // --- Il cartellino con la parola
   const carta = document.createElement('div'), parola = document.createElement('b'), vuol = document.createElement('span');
   carta.className = 'cartellino'; carta.append(parola, vuol); palazzo.append(carta);
@@ -242,7 +253,7 @@ const Finestre = (() => {
   function apri(a) {
     const k = a.dataset.lettera, f = FINESTRE[k]; chiudi(); aperta = a;
     if (!ferme()) vive[k] ??= 0;
-    parola.textContent = f.parola; vuol.textContent = f.vuol; a.classList.add('aperta'); carta.classList.add('su');
+    parola.textContent = f.parola; vuol.textContent = f.vuol; a.classList.add('aperta'); a.classList.toggle('ferma', ferme()); carta.classList.add('su');
     const P = palazzo.getBoundingClientRect(), r = a.getBoundingClientRect(), w = carta.offsetWidth, bordo = 6;
     const x = r.left - P.left + r.width / 2, s = max(bordo - P.left, min(innerWidth - P.left - w - bordo, x - w / 2));
     carta.style.left = s + 'px'; carta.style.top = r.top - P.top - carta.offsetHeight - 9 + 'px'; carta.style.setProperty('--punta', x - s + 'px');
@@ -256,13 +267,18 @@ const Finestre = (() => {
 
   return {
     ferme, ascolta(f) { calma.addEventListener('change', f); mouse.addEventListener('change', f); },
-    disegna(tela, dt) {
+    disegna(tela, dt, scala) {
       if (!foglio.naturalWidth) return;
       c = tela;
       for (const k in vive) {
-        const t = vive[k] += dt; if (t >= storie[k].d) { delete vive[k]; continue; }
-        L = FINESTRE[k]; const [x, y, w, h, a, b] = L.v; c.drawImage(foglio, x, y, w, h, a, b, w, h); storie[k].f(t);
+        if ((vive[k] += dt) >= storie[k].d) delete vive[k];
       }
+      // Dal basso in alto: finestra vuota, cornice gialla, disegno. Così foglie, code e zampe passano sopra la cornice.
+      const qui = aperta && aperta.dataset.lettera, tutte = Object.keys(vive);
+      if (qui && !(qui in vive)) tutte.push(qui);
+      for (const k of tutte) { const [x, y, w, h, a, b] = FINESTRE[k].v; c.drawImage(foglio, x, y, w, h, a, b, w, h); }
+      if (qui) cornice(qui, scala);
+      for (const k of tutte) { L = FINESTRE[k]; k in vive ? storie[k].f(vive[k]) : fermo(); }
     }
   };
 })();
