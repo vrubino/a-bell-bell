@@ -140,8 +140,6 @@ function about(){
  <p>Buona lettura, <i>a bell bell!</i></p>
  <h2>Come consultarlo</h2>
  <p class="small">Cerca una parola anche senza accenti, il significato in italiano o un’espressione. La ricerca comprende le definizioni e gli esempi. Le voci con la stessa grafia sono raccolte insieme. Il segnalibro conserva le tue scelte in questo browser.</p>
- <h2>La fotografia</h2>
- <p class="small"><a class="more" target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Photo_View_of_Castellaneta_taken_from_the_bottom_of_the_Gravina_1930_-_Touring_Club_Italiano_s06059-01.jpg">Veduta di Castellaneta presa dal fondo della Gravina</a>, 1930. Fotografo ignoto. Archivio Storico del Touring Club Italiano, s.06059-01. Fotografia del Touring Club Italiano, via Wikimedia Commons, con licenza <a class="more" target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/4.0/deed.it">CC BY-SA 4.0</a>. La scansione è riprodotta integralmente.</p>
  <h2>Le registrazioni</h2><p class="small">Questa edizione di prova comprende ${fmt(items.length)} schede e ${fmt(totAudio)} registrazioni. Abbinamenti confermati: ${fmt(verified)}. Da verificare: ${fmt(totAudio-verified)}. Le grafie e le definizioni del testo di partenza sono in corso di revisione.</p></article>`
 }
 const showQuiz=makeQuiz({rec,content,esc,playBtn,stop});
