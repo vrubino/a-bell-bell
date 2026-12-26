@@ -76,9 +76,10 @@ function makeQuiz({rec, content, esc, playBtn, stop}){
    return copy;
  };
  // Una partita: le parole, a che punto siamo e, per ognuna, quando è comparsa (seen) e quanto ci si è messo (ms).
- let deck=[],at=0,played=new Set();
+ let deck=[],at=0,played=new Set(),animals=shuffle(Fila.animali);
+ const rest=document.createElement('div');
  function persist(){
-  try{sessionStorage.setItem(storage,JSON.stringify({size,at,saved,round:deck.map(q=>[q.id,q.order,q.pick,q.seen,q.ms])}))}catch{}
+  try{sessionStorage.setItem(storage,JSON.stringify({size,at,saved,animals,round:deck.map(q=>[q.id,q.order,q.pick,q.seen,q.ms])}))}catch{}
  }
  function restore(){
   try{
@@ -89,7 +90,7 @@ function makeQuiz({rec, content, esc, playBtn, stop}){
     if(!q||!Array.isArray(order)||order.slice().sort().join(',')!=='0,1,2,3'||!Number.isInteger(pick)||pick< -1||pick>3||i<state.at&&pick===-1||i>state.at&&pick!==-1||!Number.isFinite(seen)||!Number.isFinite(ms))throw Error();
     return {...q,order,pick,seen,ms};
    });
-   if(new Set(loaded.map(q=>q.id)).size===state.size){deck=loaded;at=state.at;size=state.size;saved=typeof state.saved==='string'?state.saved:null;loaded.forEach(q=>played.add(q.id))}
+   if(new Set(loaded.map(q=>q.id)).size===state.size){deck=loaded;at=state.at;size=state.size;saved=typeof state.saved==='string'?state.saved:null;loaded.forEach(q=>played.add(q.id));if(Array.isArray(state.animals)&&state.animals.slice().sort().join()===Fila.animali.slice().sort().join())animals=state.animals}
   }catch{}
  }
   function start(){
@@ -98,6 +99,8 @@ function makeQuiz({rec, content, esc, playBtn, stop}){
   if(fresh.length<size)played=new Set();
   deck=fresh.concat(pool.filter(q=>!fresh.includes(q))).slice(0,size).map(q=>({...q,order:shuffle([0,1,2,3]),pick:-1,seen:0,ms:0}));
   deck.forEach(q=>played.add(q.id));
+  // Dietro le persiane c'è qualcuno di diverso a ogni partita.
+  animals=shuffle(Fila.animali);
   at=0;saved=null;persist();
  }
  // --- Classifica di questo dispositivo: conta la percentuale di risposte giuste; a pari merito, la media di secondi per parola.
@@ -149,7 +152,6 @@ function makeQuiz({rec, content, esc, playBtn, stop}){
  }
  function question(q){
   const done=q.pick!==-1;
-  const ticks=deck.map((v,i)=>'<span class="'+(v.pick!==-1?(right(v)?'hit':'miss'):i===at?'now':'')+'"></span>').join('');
   const choices=q.order.map((n,i)=>{
    const marked=done&&(n===0||n===q.pick);
    const className=marked?(n===0?'good':'bad'):'';
@@ -158,33 +160,45 @@ function makeQuiz({rec, content, esc, playBtn, stop}){
   const feedback=done?'<section class="q-feedback" tabindex="-1" id="qFeedback" aria-labelledby="qVerdict"><div class="q-verdict"><h3 id="qVerdict" class="'+(right(q)?'good':'bad')+'">'+(right(q)?'Esatto! '+esc(q.answer)+'.':'La risposta giusta è «'+esc(q.answer)+'».')+'</h3><button class="q-next" data-quiz="next">'+(at===size-1?'Vedi il risultato':'Prossima parola')+'</button></div>'+
    (gloss[q.id]?'<p class="q-gloss">'+esc(gloss[q.id])+'</p>':'')+'<blockquote lang="it">«'+esc(q.example)+'»</blockquote><p>'+esc(q.translation)+'</p>'+
    '<button class="q-read" data-open="'+q.id+'">Leggi la definizione completa</button></section>':'';
-  return '<div class="q-stats"><span>Domanda '+(at+1)+' di '+size+'</span><div class="q-ticks" aria-hidden="true">'+ticks+'</div><span class="q-score"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" fill="#ffcf62" aria-hidden="true"><path d="m12 2 3 6.5 7 .9-5.2 4.9 1.4 7.3L12 18l-6.2 3.6 1.4-7.3L2 9.4l7-.9Z"/></svg>'+score()+(score()===1?' punto':' punti')+'</span></div>'+
+  return '<div class="q-stats"><span>Domanda '+(at+1)+' di '+size+'</span><span class="q-score"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" fill="#ffcf62" aria-hidden="true"><path d="m12 2 3 6.5 7 .9-5.2 4.9 1.4 7.3L12 18l-6.2 3.6 1.4-7.3L2 9.4l7-.9Z"/></svg>'+score()+(score()===1?' punto':' punti')+'</span></div>'+
     '<div class="q-prompt"><h2 tabindex="-1" id="qFocus">'+esc(q.title)+'</h2>'+playBtn(q.id)+'</div>'+
     '<div class="q-choices" role="group" aria-label="Scegli il significato">'+choices+'</div>'+feedback;
  }
- function render(move=false){
+ function windows(move,event){
+  const playing=deck.length>0;
+  Fila.mostra({size,animali:animals,aperte:Array.from({length:size},(_,i)=>playing&&deck[i].pick===0),ora:playing&&at<size?at:-1},move,event);
+ }
+ let waiting=0;
+ function render(move=false,event){
+  clearTimeout(waiting);
   if(source.length<lengths[0]){content.innerHTML='<div class="q-mast"><h1>Ce vòle dì?</h1><p>Non ci sono abbastanza voci verificate per una partita.</p><a href="#home">Torna al dizionario</a></div>';return}
   if(!deck.length)restore();
   const playing=deck.length>0,finished=playing&&at===size;
   if(playing&&!finished&&!deck[at].seen){deck[at].seen=Date.now();persist()}
-  content.innerHTML='<div class="q-mast"><h1>Ce vòle <em>dì?</em></h1>'+(playing&&!finished?'<p>Scegli il significato della parola.</p>':'')+'</div><article class="q-paper">'+(!playing?intro():finished?result():question(deck[at]))+'</article>'+(playing&&!finished?'<p class="q-exit"><button data-quiz="menu">Esci dalla partita</button></p>':'');
+  // La fila di finestre resta la stessa da una domanda all'altra, così le persiane possono muoversi.
+  if(!content.contains(Fila.nodo)){content.innerHTML='<div class="q-mast"><h1>Ce vòle <em>dì?</em></h1></div>';content.append(Fila.nodo,rest)}
+  rest.innerHTML='<article class="q-paper">'+(!playing?intro():finished?result():question(deck[at]))+'</article>'+(playing&&!finished?'<p class="q-exit"><button data-quiz="menu">Esci dalla partita</button></p>':'');
+  windows(move,event);
   if(!move)return;
   const fb=document.getElementById('qFeedback');
   (fb||document.getElementById('qFocus')).focus({preventScroll:true});
-  if(!fb)window.scrollTo(0,0);
-  else if(fb.getBoundingClientRect().bottom>innerHeight-16)fb.scrollIntoView({block:'end'});
+  if(!fb){window.scrollTo(0,0);return}
+  if(fb.getBoundingClientRect().bottom<=innerHeight-16)return;
+  // Se la finestra si sta aprendo sotto gli occhi, la pagina scende solo dopo.
+  if(Fila.ferme()||Fila.nodo.getBoundingClientRect().bottom<120)fb.scrollIntoView({block:'end'});
+  else waiting=setTimeout(()=>fb.scrollIntoView({block:'end',behavior:'smooth'}),right(deck[at])?1250:600);
  }
  content.addEventListener('click',e=>{
    const btn=e.target.closest('[data-quiz],[data-answer],[data-size]');if(!btn)return;
-   const q=deck[at],action=btn.dataset.quiz;
+   const q=deck[at],action=btn.dataset.quiz;let event;
    if(btn.dataset.size){size=Number(btn.dataset.size);asking=false;stop();start()}
    else if(action==='menu'){stop();deck=[];at=0;saved=null;asking=false}
    else if(['ask','keep','wipe'].includes(action)){asking=action==='ask';if(action==='wipe')writeBoard([]);render();content.querySelector(asking?'[data-quiz="keep"]':'[data-quiz="ask"],[data-size],#qName')?.focus({preventScroll:true});return}
    else if(action==='again'&&at===size){stop();asking=false;start()}
-   else if(action==='next'&&q&&q.pick!==-1){stop();at++}
-   else if(btn.dataset.answer!==undefined&&q&&q.pick===-1){q.pick=Number(btn.dataset.answer);q.ms=Math.min(limit,Math.max(0,Date.now()-q.seen))}
+   else if(action==='next'&&q&&q.pick!==-1){stop();at++;event={festa:at===size&&score()===size}}
+   else if(btn.dataset.answer!==undefined&&q&&q.pick===-1){q.pick=Number(btn.dataset.answer);q.ms=Math.min(limit,Math.max(0,Date.now()-q.seen));event={sbagliata:right(q)?-1:at}}
    else return;
-   persist();render(true);
+   persist();render(true,event);
  });
  content.addEventListener('submit',e=>{
   if(!e.target.matches('.q-enter'))return;
