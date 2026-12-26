@@ -163,11 +163,10 @@ function renderList(){
 }
 function about(){
  content.innerHTML=`<article class="essay"><div class="label">Il progetto</div><h1>A bell bell</h1>
- <p>«A bèlle bèlle» vuol dire «piano piano». È l’invito che rivolgiamo a chi sfoglia questo dizionario del dialetto di Castellaneta.</p>
+ <p>«A bèlle bèlle» vuol dire «piano piano». Ci piace pensare che dentro ci sia un’idea: le cose fatte con calma sono belle già per questo, al contrario di quelle fatte <button class="inText" data-open="P4464">a fùsce e scàppe</button>.</p>
  <div class="actions">${playBtn('P0060')}<button class="more" data-open="P0060">A bèlle bèlle</button></div>
- <p>Non sappiamo se l’ipotesi forte del relativismo linguistico sia giusta. La ricerca empirica, su questo dibattito, non si è ancora espressa inequivocabilmente.</p>
- <p>Sentiamo, però, l’evidenza di una versione più debole, più umile, di questa posizione. Le parole e i modi di dire distintivi di una comunità ne rivelano gli usi e i modi di pensare, cioè la sua cultura.</p>
- <p>Crediamo, con la stessa fermezza, che questa cultura possa arricchire la vita di ognuno di noi. Per questo, abbiamo deciso di comporre un dizionario del nostro dialetto, il castellanetano.</p>
+ <p>Alcuni autori hanno sostenuto che la lingua determina il modo di pensare di chi la parla. Questa ipotesi audace convince oggi pochi studiosi. Noi sentiamo l’evidenza di un’ipotesi molto più umile: le parole e i modi di dire di una comunità raccontano come vive e che cosa le sta a cuore, cioè la sua cultura.</p>
+ <p>Crediamo anche che questa cultura possa arricchire la vita di ognuno di noi. Per questo abbiamo deciso di comporre un dizionario del nostro dialetto, il castellanetano.</p>
  <p>Buona lettura, <i>a bell bell!</i></p>
  <h2>Come consultarlo</h2>
  <p class="small">Cerca una parola anche senza accenti, il significato in italiano o un’espressione. La ricerca comprende le definizioni e gli esempi. Le voci con la stessa grafia sono raccolte insieme. Il segnalibro conserva le tue scelte in questo browser.</p>
