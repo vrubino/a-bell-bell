@@ -115,6 +115,37 @@ function excerpt(w,n){
  const start=pos>135?Math.max(0,txt.lastIndexOf(' ',pos-46)):0;
  return (start?'… ':'')+txt.slice(start,start+168).trim()+(txt.length>start+168?'…':'')
 }
+// La finestra del palazzo in cima alla pagina di ogni lettera: scheda, disegno (largo 440), altezza, grammatica, definizione, esempio, traduzione.
+const windows={
+A:['P0156','finestraA.webp',623,'sost. m.','Uccello.','Ci tùtte l’acèddere canuscèvene u grène!','Se tutti gli uccelli conoscessero il grano, non ce ne sarebbe per nessun altro.'],
+B:['P0640','finestraB.webp',623,'sost. m.','Baccalà, merluzzo salato. In senso figurato, uomo da nulla, stupido.','',''],
+C:['P0857','finestraC.webp',623,'sost. f.','Campana.','Pèchera pàsce e cambèna sòne.','Le pecore pascolano e la campana suona. Si dice di chi non si preoccupa di nulla.'],
+D:['P1544','finestraD.webp',623,'sost. m.','Peperoncino piccante.','',''],
+E:['P1631','finestraE.webp',757,'sost. f.','Edera.','',''],
+F:['P1772','finestraF.webp',623,'sost. m.','Fichi d’India.','',''],
+G:['P2018','finestraG.webp',623,'sost. f.','Grappolo.','Vuljìsse na gràppe d’uva malvasìj che dàrle all’amòre mìj.','Vorrei un grappolo d’uva malvasia per darlo all’amor mio.'],
+J:['P2099','finestraJ.webp',722,'sost. f.','Gatto.','Ci jè fìgghj de jàtte à ’ngappè i sùrge.','Se è figlia di gatta darà la caccia ai topi.'],
+L:['P2154','finestraL.webp',623,'sost. f.','Lampada, di solito a olio, che si accendeva di fronte alle immagini sacre o a quelle dei defunti.','Làmba, làmbe, ci mòre e ci càmbe.','Ci sia o manchi la luce della lampada, c’è chi muore e chi sopravvive.'],
+M:['P2335','finestraM.webp',623,'sost. f.','Rana.','',''],
+N:['P3011','finestraN.webp',623,'sost. m.','Pipistrello.','',''],
+O:['P3314','finestraO.webp',623,'sost. f.','Ora.','Sò do jòre ca t’aspètte.','Ti aspetto da due ore.'],
+P:['P3526','finestraP.webp',623,'sost. f.','Pecora.','A pèchera zòppe u jàzze l’aspètte.','La pecora zoppa, malconcia, può trovare asilo solo nell’ovile.'],
+Q:['P4010','finestraQ.webp',623,'sost. f.','Plenilunio, quindicesimo giorno dopo il novilunio.','Nònge po’ scì Crìste o sebbùlche ci nò fèsce quintadèceme a lùne de marze.','Il giovedì santo coincide con il plenilunio di marzo.'],
+R:['P4182','finestraR.webp',623,'sost. f.','Grossa brocca di creta per il trasporto e la conservazione dei liquidi.','',''],
+S:['P4589','finestraS.webp',729,'sost. m.','Serpente.','',''],
+T:['P5195','finestraT.webp',623,'sost. f.','Ragno, molto temuto dai contadini per la puntura che, secondo la tradizione popolare, produce il tarantolismo, o ballo di San Vito.','Père ca t’à pezzechète a taràntele.','Sembra che ti abbia punto la tarantola. Si dice di una persona irrequieta, soprattutto dei bambini.'],
+U:['P5511','finestraU.webp',623,'sost. m.','Uovo.','Non se scòrde mèj l’uève o fuèche.','Non si distrae mai da ciò che gli interessa.'],
+V:['P5742','finestraV.webp',623,'sost. f.','Volpe.','Chìdde so vùlpe de sètte vennègne.','Quelle volpi hanno fatto sette vendemmie: sono molto esperte, astute.'],
+Z:['P5836','finestraZ.webp',623,'sost. f.','Zappa, vanga.','L’èche jè chiù pesànde da zàppe.','Chi cuce svolge un lavoro più pesante di quello dello zappatore.']};
+function letterWindow(){
+ const row=route==='indice'&&page===0&&windows[arg];if(!row)return '';
+ const [id,image,height,gram,def,ex,tr]=row,w=byId.get(id);if(!w)return '';
+ const updated=textChanged(id);
+ return `<section class="letterWord"><button class="letterPane" data-open="${id}" tabindex="-1" aria-hidden="true"><img src="${image}" width="440" height="${height}" alt=""></button>
+ <div class="letterText"><div class="playPair"><h2><button class="titlelink" data-open="${id}">${esc(w.t)}</button></h2>${playBtn(w.a)}</div>
+ <p>${updated?esc(excerpt(w,'')):`<em class="gram">${gram}</em> ${def}`}</p>
+ ${updated||!ex?'':`<blockquote><p>«${ex}»</p><span>${tr}</span></blockquote>`}</div></section>`;
+}
 function renderList(){
  const n=norm(arg);let rows=onlyAudio?all.filter(w=>w.a):all;
  let title='Tutte le parole';
@@ -125,7 +156,7 @@ function renderList(){
  let line=rows.length===1?'1 risultato':fmt(rows.length)+' risultati';
  const cards=rows.slice(page*size,(page+1)*size).map(w=>`<article class="result"><button class="head" data-open="${w.id}"><strong>${esc(w.t)}</strong><small>${esc(excerpt(w,route==='cerca'?n:''))}</small></button>${playBtn(w.a)}${saveBtn(w.id)}</article>`).join('');
  const empty=route==='salvate'&&!saved.size?'<h2>Qui ritroverai le tue parole.</h2><p>Usa il segnalibro accanto a una voce per salvarla in questo browser.</p>':'<h2>Nessuna voce trovata</h2><p>'+(onlyAudio?'Prova a disattivare il filtro audio.':'Prova una sola parola, anche senza accenti.')+'</p>';
- content.innerHTML=`<div class="topline"><h1>${title}</h1><div class="tools"><label><input id="audioOnly" type="checkbox" ${onlyAudio?'checked':''}>Solo con audio</label><button class="plain" id="random">${ico('shuffle')} A caso</button></div></div>
+ content.innerHTML=`<div class="topline"><h1>${title}</h1><div class="tools"><label><input id="audioOnly" type="checkbox" ${onlyAudio?'checked':''}>Solo con audio</label><button class="plain" id="random">${ico('shuffle')} A caso</button></div>${letterWindow()}</div>
  <div role="status" class="small">${line}${route==='salvate'&&saved.size?' · Su questo browser':''}</div>
  <div class="results">${cards||'<div class="empty">'+empty+'<a class="more" href="#home">Torna al dizionario</a></div>'}</div>
  ${np>1?`<div class="navpages"><button data-page="-1" ${page===0?'disabled':''}>Precedente</button><span>${page+1} di ${np}</span><button data-page="1" ${page===np-1?'disabled':''}>Successiva</button></div>`:''}`;

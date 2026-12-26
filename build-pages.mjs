@@ -14,6 +14,7 @@ const copy = name => copyFileSync(join(src, name), join(out, name));
 for (const name of [
   'ab.svg', 'marchio.svg', 'palazzo.webp', 'panni.webp', 'palla.webp', 'disegni.webp',
   'fila5.webp', 'fila10.webp', 'fila10t.webp', 'fila15.webp', 'fila15t.webp', 'animaletti.webp',
+  ...[...'ABCDEFGJLMNOPQRSTUVZ'].map(l => `finestra${l}.webp`),
   'sans.woff2', 'serif.woff2', 'serifi.woff2', 'sans-OFL.txt', 'serif-OFL.txt',
   'stile.css', 'quiz.css', 'voci.js', 'archivio.js', 'fila.js', 'quiz.js', 'app.js', 'finestre.js', 'vento.js'
 ]) copy(name);
@@ -23,7 +24,7 @@ const html = read('index.html').replace('src="archivio.js"', 'data-static src="a
 assert(html.includes('data-static src="archivio.js"') && !html.includes('gestione.html'));
 // Ogni file porta l'impronta del suo contenuto: dopo una modifica i browser non riusano la copia vecchia.
 const versione = name => name + '?v=' + createHash('sha256').update(readFileSync(join(out, name))).digest('hex').slice(0, 8);
-for (const name of ['finestre.js', 'vento.js', 'fila.js']) {
+for (const name of ['finestre.js', 'vento.js', 'fila.js', 'app.js']) {
   const testo = read(name).replace(/'(\w+\.webp)'/g, (_, file) => `'${versione(file)}'`);
   assert(testo.includes('.webp?v='), name);
   writeFileSync(join(out, name), testo);
