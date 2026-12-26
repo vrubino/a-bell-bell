@@ -89,7 +89,7 @@ function home(){
  const [id,gram,def,ex,tr]=feature;const updated=textChanged(id);
  content.innerHTML=`<div class="homegrid"><section class="wordday">
  <div class="row"><div class="label">${ico('day')}Parola del giorno</div>${saveBtn(id)}</div>
- <div class="feature">${id==='P1982'?'<img src="filo.webp" alt="Un gomitolo di filo blu">':''}
+ <div class="feature">
  <div class="playPair"><h2><button class="titlelink" data-open="${id}">${esc(rec.get(id).t)}</button></h2>${playBtn(id)}</div>
  <p><em class="gram">${updated?"":gram}</em>${updated?esc(rec.get(id).d.slice(0,160))+(rec.get(id).d.length>160?"…":""):def}</p>
  ${updated?"":"<blockquote><p>«"+ex+"»</p><span>"+tr+"</span></blockquote>"}</div>
