@@ -171,7 +171,7 @@ function openWord(id){
  ${related?'<div class="actions" style="margin-top:20px">Vedi anche <button class="more" data-open="'+related+'">'+esc(rec.get(related).t)+'</button>'+playBtn(byId.get(related).a)+'</div>':''}
  ${published.filter(r=>byId.get(r.word)===w).map(r=>`<section class="sense"><h3>${esc(r.title)}</h3><div class="meaning">${esc(r.body)}</div></section>`).join('')}
  <div class="nextword"><button data-open="${prev.id}" aria-keyshortcuts="ArrowLeft"><small><kbd aria-hidden="true">←</kbd>Precedente</small>${esc(prev.t)}</button><button data-open="${next.id}" aria-keyshortcuts="ArrowRight"><small>Successiva<kbd aria-hidden="true">→</kbd></small>${esc(next.t)}</button></div></div>`;
- if(!modal.open)modal.showModal();modal.scrollTop=0;$('#shut').focus({preventScroll:true})
+ if(!modal.open)modal.showModal();modal.scrollTop=0;const suona=modal.querySelector('.modalTitle [data-play],.sense [data-play]'),titolo=$('#entryTitle');titolo.tabIndex=-1;(suona||titolo).focus({preventScroll:true})
 }
 modal.addEventListener('close',()=>{stop();document.body.append(toast);toast.textContent='';if(dialogOpener?.isConnected)dialogOpener.focus({preventScroll:true});if(location.hash.startsWith('#voce/'))history.replaceState(null,'','#home')});
 modal.onclick=e=>{if(e.target===modal&&e.clientX!==0)modal.close()};
@@ -223,6 +223,12 @@ document.addEventListener('click',async e=>{
  }
 });
 document.addEventListener('change',e=>{if(e.target.id==='audioOnly'){onlyAudio=e.target.checked;page=0;stop();renderList();$('#audioOnly').focus({preventScroll:true})}});
+// Barra spaziatrice: ascolta la parola della scheda aperta (sui pulsanti fa quello che fa il pulsante).
+modal.addEventListener('keydown',e=>{
+ if(e.key!==' '||e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('button,a,input,textarea,select'))return;
+ const suona=modal.querySelector('.modalTitle [data-play],.sense [data-play]');
+ if(suona){e.preventDefault();suona.click()}
+});
 modal.addEventListener('keydown',e=>{
  if(!modal.open||e.defaultPrevented||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
  if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;

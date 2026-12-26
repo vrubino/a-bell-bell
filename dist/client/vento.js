@@ -1,4 +1,4 @@
-// Il palazzo vivo: panni al vento, rondini e, ogni tanto, un pallone.
+// Il palazzo vivo: panni al vento, rondini e, ogni tanto, un pallone. Su telefoni e con movimento ridotto resta fermo.
 (() => {
   const palazzo = document.querySelector('.palazzo'), cielo = document.querySelector('#sky');
   if (!palazzo || !cielo) return;
@@ -7,14 +7,16 @@
   palazzo.querySelector('img').after(tela);
   const c = tela.getContext('2d'), carica = src => Object.assign(new Image(), { src });
   const panni = carica('panni.webp'), palla = carica('palla.webp');
-  const calma = matchMedia('(prefers-reduced-motion: reduce)');
 
   // Misure nelle unità del disegno: il palazzo è largo 1330 e alto 1130.
   let s = 1, ox = 0, oy = 0, largo = 0, alto = 0, giro = null;
   function misura() {
-    const p = palazzo.getBoundingClientRect(), k = cielo.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+    const p = palazzo.getBoundingClientRect(), k = cielo.getBoundingClientRect();
     if (!p.width) return false;
-    s = p.width / 1330; ox = (p.left - k.left) / s; oy = (p.top - k.top) / s; largo = k.width / s; alto = k.height / s;
+    s = p.width / 1330;
+    // Quando il palazzo è piccolo la tela è più fitta dello schermo: le fette sottili altrimenti sparirebbero.
+    const d = Math.min(3, Math.max(Math.min(devicePixelRatio || 1, 2), .5 / s));
+    ox = (p.left - k.left) / s; oy = (p.top - k.top) / s; largo = k.width / s; alto = k.height / s;
     tela.style.cssText = `left:${k.left - p.left}px;top:${k.top - p.top}px;width:${k.width}px;height:${k.height}px`;
     tela.width = Math.round(k.width * d); tela.height = Math.round(k.height * d);
     c.setTransform(s * d, 0, 0, s * d, ox * s * d, oy * s * d);
@@ -94,24 +96,25 @@
     c.save(); c.translate(x, y); c.rotate(a[2] + (b[2] - a[2]) * q); c.drawImage(palla, -R * 64 / 52, -R * 64 / 52, R * 128 / 52, R * 128 / 52); c.restore();
   }
 
-  function disegna(t) {
+  function disegna(t, dt = 0) {
     c.clearRect(-ox - 5, -oy - 5, largo + 10, alto + 10);
+    if (t) Finestre.disegna(c, dt);
     stendi(t); vola(t); if (t) rotola(t);
   }
 
   // Il tempo scorre solo quando il palazzo si vede.
   let t = 0, prima = 0, corsa = 0, visibile = true, pronto = false;
-  function passo(ora) { t += Math.min(.05, (ora - prima) / 1000); prima = ora; disegna(t); corsa = requestAnimationFrame(passo); }
+  function passo(ora) { const dt = Math.max(0, Math.min(.05, (ora - prima) / 1000)); t += dt; prima = ora; disegna(t, dt); corsa = requestAnimationFrame(passo); }
   function decidi() {
     cancelAnimationFrame(corsa);
     if (!pronto) return;
-    if (calma.matches) return disegna(0);
+    if (Finestre.ferme()) return disegna(0);
     if (visibile && !document.hidden) { prima = performance.now(); corsa = requestAnimationFrame(passo); }
   }
   new ResizeObserver(() => { pronto = misura(); decidi(); }).observe(palazzo);
-  new ResizeObserver(() => { if (pronto) { misura(); if (calma.matches) disegna(0); } }).observe(cielo);
+  new ResizeObserver(() => { if (pronto) { misura(); if (Finestre.ferme()) disegna(0); } }).observe(cielo);
   new IntersectionObserver(v => { visibile = v[v.length - 1].isIntersecting; decidi(); }).observe(palazzo);
   document.addEventListener('visibilitychange', decidi);
-  calma.addEventListener('change', decidi);
-  for (const im of [panni, palla]) im.addEventListener('load', () => { if (calma.matches && pronto) disegna(0); });
+  Finestre.ascolta(decidi);
+  for (const im of [panni, palla]) im.addEventListener('load', () => { if (Finestre.ferme() && pronto) disegna(0); });
 })();

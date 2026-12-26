@@ -208,7 +208,7 @@ body:not(.compact) .heroCopy{width:51%;padding:clamp(54px,5.25vw,80px) 0}
 @media(max-width:890px){.heroCopy h1{font-size:min(clamp(3.1rem,6.6vw,3.8rem),8.4vw)}}
 @media(max-width:720px){.heroCopy h1{font-size:min(clamp(2.8rem,11.8vw,3.45rem),15.4vw)}}
 .palazzo{position:absolute;right:-1%;bottom:0;width:47%}.palazzo img{display:block;width:100%;height:auto}
-.finestre a{position:absolute;border-radius:3px}.finestre a:hover{box-shadow:0 0 0 3px #ffbf3d}
+.finestre a{position:absolute;border-radius:3px}.finestre a.aperta,.finestre a:focus-visible{box-shadow:0 0 0 3px #ffbf3d}
 .compact .palazzo{display:none}
 @media(min-width:721px){body:not(.compact) .heroCopy{display:flex;flex-direction:column;justify-content:center;min-height:min(37.2vw,538px)}}
 @media(max-width:890px) and (min-width:721px){.palazzo{width:44%}}
@@ -216,3 +216,11 @@ body:not(.compact) .heroCopy{width:51%;padding:clamp(54px,5.25vw,80px) 0}
 #sky{position:relative;overflow:hidden}
 .vento{position:absolute;pointer-events:none}
 .heroCopy{position:relative;z-index:1}
+.finestre a{-webkit-tap-highlight-color:transparent}
+.cartellino{position:absolute;z-index:2;pointer-events:none;width:max-content;padding:.3em .85em .55em;background:#fffdf6;color:var(--blue);border-radius:4px;box-shadow:0 5px 16px #081a3c59,0 1px 3px #081a3c4d;text-align:center;opacity:0;visibility:hidden;transform:translateY(5px) rotate(-1.2deg);transition:opacity .16s,transform .22s,visibility .16s}
+.cartellino:before{content:"";position:absolute;left:var(--punta);bottom:-7px;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top:8px solid #fffdf6}
+.cartellino b{display:block;font:400 1.75rem/1.2 var(--serif);letter-spacing:-.02em}.cartellino span{display:block;font-size:.95rem;line-height:1.25;color:var(--mute)}
+.cartellino.su{opacity:1;visibility:visible;transform:rotate(-1.2deg)}
+@media(max-width:720px){.cartellino b{font-size:1.5rem}.cartellino span{font-size:.9rem}}
+@media(prefers-reduced-motion:reduce){.cartellino{transition:none}}
+#entryTitle:focus{outline:none}
