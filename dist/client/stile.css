@@ -213,3 +213,6 @@ body:not(.compact) .heroCopy{width:51%;padding:clamp(54px,5.25vw,80px) 0}
 @media(min-width:721px){body:not(.compact) .heroCopy{display:flex;flex-direction:column;justify-content:center;min-height:min(37.2vw,538px)}}
 @media(max-width:890px) and (min-width:721px){.palazzo{width:44%}}
 @media(max-width:720px){.palazzo{position:relative;order:2;right:auto;align-self:center;width:min(100%,480px);margin:14px 0 0}}
+#sky{position:relative;overflow:hidden}
+.vento{position:absolute;pointer-events:none}
+.heroCopy{position:relative;z-index:1}

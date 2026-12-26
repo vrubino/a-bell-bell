@@ -11,9 +11,9 @@ mkdirSync(join(out, 'audio'));
 const read = name => readFileSync(join(src, name), 'utf8');
 const copy = name => copyFileSync(join(src, name), join(out, name));
 for (const name of [
-  'ab.svg', 'marchio.svg', 'palazzo.webp',
+  'ab.svg', 'marchio.svg', 'palazzo.webp', 'panni.webp', 'palla.webp',
   'sans.woff2', 'serif.woff2', 'serifi.woff2', 'sans-OFL.txt', 'serif-OFL.txt',
-  'stile.css', 'quiz.css', 'voci.js', 'archivio.js', 'quiz.js', 'app.js'
+  'stile.css', 'quiz.css', 'voci.js', 'archivio.js', 'quiz.js', 'app.js', 'vento.js'
 ]) copy(name);
 
 const html = read('index.html').replace('src="archivio.js"', 'data-static src="archivio.js"')
