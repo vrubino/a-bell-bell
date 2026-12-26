@@ -163,7 +163,7 @@ function renderList(){
 }
 function about(){
  content.innerHTML=`<article class="essay"><div class="label">Il progetto</div><h1>A bell bell</h1>
- <p>«A bèlle bèlle» vuol dire «piano piano». Ci piace pensare che dentro ci sia un’idea: le cose fatte con calma sono belle già per questo, al contrario di quelle fatte <button class="inText" data-open="P4464">a fùsce e scàppe</button>.</p>
+ <p>«A bèlle bèlle» vuol dire «piano piano». Ci piace pensare che quest’espressione rifletta un’intera concezione del mondo: le cose fatte con calma sono belle già per questo, al contrario di quelle fatte <button class="inText" data-open="P4464">a fùsce e scàppe</button>.</p>
  <div class="actions">${playBtn('P0060')}<button class="more" data-open="P0060">A bèlle bèlle</button></div>
  <p>Alcuni autori hanno sostenuto che la lingua determina il modo di pensare di chi la parla. Questa ipotesi audace convince oggi pochi studiosi. Noi sentiamo l’evidenza di un’ipotesi molto più umile: le parole e i modi di dire di una comunità raccontano come vive e che cosa le sta a cuore, cioè la sua cultura.</p>
  <p>Crediamo anche che questa cultura possa arricchire la vita di ognuno di noi. Per questo abbiamo deciso di comporre un dizionario del nostro dialetto, il castellanetano.</p>
