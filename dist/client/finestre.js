@@ -26,7 +26,7 @@ const FINESTRE = {
 const Finestre = (() => {
   const palazzo = document.querySelector('.palazzo');
   if (!palazzo) return null;
-  const { sin, cos, abs, max, min, pow, PI } = Math, K = 1.02, vive = {};
+  const { sin, cos, abs, max, min, pow, PI } = Math, K = 1.02, vive = {}, smette = {};     // storielle in corso, e quelle interrotte che stanno sfumando
   const foglio = new Image(); foglio.src = 'disegni.webp';
   // Storielle solo dove c'è un mouse e dove il movimento è gradito: sui telefoni il disegno resta fermo.
   const calma = matchMedia('(prefers-reduced-motion: reduce)'), mouse = matchMedia('(hover: hover) and (pointer: fine)');
@@ -252,7 +252,9 @@ const Finestre = (() => {
   let aperta = null;
   function apri(a) {
     const k = a.dataset.lettera, f = FINESTRE[k]; chiudi(); aperta = a;
-    if (!ferme()) vive[k] ??= 0;
+    // Una storiella alla volta: quella di un'altra finestra si interrompe.
+    for (const v in vive) if (v !== k) smette[v] ??= 0;
+    if (!ferme()) { if (k in smette) { delete smette[k]; vive[k] = 0; } vive[k] ??= 0; }
     parola.textContent = f.parola; vuol.textContent = f.vuol; a.classList.add('aperta'); a.classList.toggle('ferma', ferme()); carta.classList.add('su');
     const P = palazzo.getBoundingClientRect(), r = a.getBoundingClientRect(), w = carta.offsetWidth, bordo = 6;
     const x = r.left - P.left + r.width / 2, s = max(bordo - P.left, min(innerWidth - P.left - w - bordo, x - w / 2));
@@ -271,14 +273,18 @@ const Finestre = (() => {
       if (!foglio.naturalWidth) return;
       c = tela;
       for (const k in vive) {
-        if ((vive[k] += dt) >= storie[k].d) delete vive[k];
+        if (k in smette) smette[k] += dt / .22;
+        if ((vive[k] += dt) >= storie[k].d || smette[k] >= 1) { delete vive[k]; delete smette[k]; }
       }
       // Dal basso in alto: finestra vuota, cornice gialla, disegno. Così foglie, code e zampe passano sopra la cornice.
       const qui = aperta && aperta.dataset.lettera, tutte = Object.keys(vive);
       if (qui && !(qui in vive)) tutte.push(qui);
       for (const k of tutte) { const [x, y, w, h, a, b] = FINESTRE[k].v; c.drawImage(foglio, x, y, w, h, a, b, w, h); }
       if (qui) cornice(qui, scala);
-      for (const k of tutte) { L = FINESTRE[k]; k in vive ? storie[k].f(vive[k]) : fermo(); }
+      for (const k of tutte) {
+        L = FINESTRE[k]; k in vive ? storie[k].f(vive[k]) : fermo();
+        if (k in smette) { const [x, y, w, h, a, b] = L.v; c.globalAlpha = liscio(smette[k]); c.drawImage(foglio, x, y, w, h, a, b, w, h); fermo(); c.globalAlpha = 1; }
+      }
     }
   };
 })();

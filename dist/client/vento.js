@@ -86,20 +86,26 @@
     }
     return punti;
   }
-  const PRIMO = 6, OGNI = 38;
-  function rotola(t) {
-    if (t < PRIMO || !palla.naturalWidth) return;
-    const i = ((t - PRIMO) % OGNI) * 60, a = giro[Math.floor(i)], b = giro[Math.floor(i) + 1];
-    if (!b) return;
+  // Aspetta il suo turno: parte solo se il mouse non è sul palazzo, e se il mouse arriva sfuma via.
+  let sopra = false, attesa = 6, corsaPalla = -1, vede = 1;
+  palazzo.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') sopra = true; });
+  palazzo.addEventListener('pointerleave', () => { sopra = false; });
+  function rotola(dt) {
+    if (!palla.naturalWidth) return;
+    if (corsaPalla < 0) { if (sopra || (attesa -= dt) > 0) return; corsaPalla = 0; vede = 1; }
+    corsaPalla += dt; if (sopra || vede < 1) vede -= dt / .25;
+    const i = corsaPalla * 60, a = giro[Math.floor(i)], b = giro[Math.floor(i) + 1];
+    if (!b || vede <= 0) { attesa = b ? 7 : 32; corsaPalla = -1; return; }
     const q = i % 1, x = a[0] + (b[0] - a[0]) * q, y = a[1] + (b[1] - a[1]) * q, h = suolo(x) - R - y;
+    c.save(); c.globalAlpha = Math.min(1, vede);
     if (x < 1322) { c.fillStyle = `rgba(8,26,60,${Math.max(.06, .34 - h / 420)})`; c.beginPath(); c.ellipse(x + 3, suolo(x) - 1, R * (.85 + h / 500), 4, 0, 0, 7); c.fill(); }
-    c.save(); c.translate(x, y); c.rotate(a[2] + (b[2] - a[2]) * q); c.drawImage(palla, -R * 64 / 52, -R * 64 / 52, R * 128 / 52, R * 128 / 52); c.restore();
+    c.translate(x, y); c.rotate(a[2] + (b[2] - a[2]) * q); c.drawImage(palla, -R * 64 / 52, -R * 64 / 52, R * 128 / 52, R * 128 / 52); c.restore();
   }
 
   function disegna(t, dt = 0) {
     c.clearRect(-ox - 5, -oy - 5, largo + 10, alto + 10);
     if (t) Finestre.disegna(c, dt, s);
-    stendi(t); vola(t); if (t) rotola(t);
+    stendi(t); vola(t); if (t) rotola(dt);
   }
 
   // Il tempo scorre solo quando il palazzo si vede.
