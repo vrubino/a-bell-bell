@@ -264,7 +264,7 @@ const Finestre = (() => {
   for (const a of porte) {
     a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') apri(a); });
     a.addEventListener('pointerleave', chiudi);
-    a.addEventListener('click', e => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); chiudi(); } });   // la scheda la apre app.js (data-open)
+    a.addEventListener('click', chiudi);   // il collegamento porta alla pagina della lettera
   }
 
   return {
