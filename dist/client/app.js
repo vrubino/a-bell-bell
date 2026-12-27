@@ -268,6 +268,9 @@ modal.addEventListener('keydown',e=>{
  e.preventDefault();
  openWord(control.dataset.open);
 });
+// Le fasce in alto si stringono appena si scende (vedi body.giu in stile.css).
+const stringi=()=>document.body.classList.toggle('giu',window.scrollY>=64);
+addEventListener('scroll',stringi,{passive:true});stringi();
 document.onkeydown=e=>{if(modal.open)return;if(route!=='quiz'&&e.key==='/'&&e.target!==input&&!e.metaKey&&!e.ctrlKey){e.preventDefault();input.focus();input.select()}if(e.key==='Escape'){menu(false);if(e.target===input){input.value='';search(false);input.blur()}}};
 draw();
 

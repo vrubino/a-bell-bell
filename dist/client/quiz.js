@@ -185,7 +185,7 @@ function makeQuiz({rec, content, esc, playBtn, stop}){
   if(!fb){window.scrollTo(0,0);return}
   if(fb.getBoundingClientRect().bottom<=innerHeight-16)return;
   // Se la finestra si sta aprendo sotto gli occhi, la pagina scende solo dopo.
-  if(Fila.ferme()||Fila.nodo.getBoundingClientRect().bottom<120)fb.scrollIntoView({block:'end'});
+  if(Fila.ferme()||Fila.nodo.getBoundingClientRect().bottom<170)fb.scrollIntoView({block:'end'});
   else waiting=setTimeout(()=>fb.scrollIntoView({block:'end',behavior:'smooth'}),right(deck[at])?1250:600);
  }
  content.addEventListener('click',e=>{
