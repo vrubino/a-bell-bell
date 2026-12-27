@@ -46,32 +46,66 @@ const Vicini = (() => {
   }
 
   // --- La terrazza (il filo sta fra 5 e 16, il pavimento è nascosto dal cornicione)
-  const SX = 690, DX = 776;
-  const telo = { u: 0, resta: 0, alfa: 0 };          // quanto lenzuolo è steso, da quanto asciuga, quanto si vede
+  // La donna arriva con il lenzuolo piegato, lo apre una piega alla volta, lo scuote e lo appunta al filo.
+  const SX = 690, DX = 776, META = 733, FILO = 13, APPESO = 4.35, DIETRO = 3.05;
+  const telo = { steso: false, resta: 0, alfa: 1, via: false };
+  // Un lembo del lenzuolo, ripiegato (q = 0) o aperto (q = 1) attorno alla sua piega: colonne da c a c + n, mezza altezza alla volta.
+  function lembo(col, n, riga, x, y, q, asse, cerniera) {
+    const [sx, sy, w, h] = P.lenzuolo, cw = w / 4, ch = h / 2, k = 2 * q - 1, lw = 21.5 * n, lh = 31;
+    if (abs(k) < .02) return;
+    con({ px: asse === 'x' ? cerniera : 0, py: asse === 'y' ? cerniera : 0, sx: asse === 'x' ? k : 1, sy: asse === 'y' ? k : 1 }, () => {
+      c.drawImage(foglio, sx + cw * col, sy + ch * riga, cw * n, ch, x, y, lw + .4, lh + .4);
+      if (q < 1) { const v = c.globalAlpha; c.globalAlpha = v * .2 * (1 - q); c.fillStyle = '#13274c'; c.fillRect(x, y + 1, lw, lh - 1.5); c.globalAlpha = v; } });
+  }
+  const cima = t => t < 2 ? 34 : t < 2.45 ? 34 - 26 * tra(t, 2, 2.4) : 8 + 5 * tra(t, 3.95, 4.3) - 5 * ponte(t, 3.3, 3.45, 3.55, 3.75);
+  function apre(t) {
+    const q1 = tra(t, 2.45, 2.72), q2 = tra(t, 2.74, 3.05), q3 = lim(pop(t, 3.05, 3.4)), y = cima(t);
+    const a = META - 21.5 + 10.75 * (1 - q1);
+    if (q3 > 0) {
+      // Aperto del tutto: sventola una volta, due, e si calma.
+      const forza = ponte(t, 3.25, 3.42, 3.6, 4.35), [sx, sy, w, h] = P.lenzuolo, n = 43;
+      if (q3 < 1) { lembo(0, 4, 0, SX, y, 1, 'x', SX); lembo(0, 4, 1, SX, y + 31, q3, 'y', y + 31); return; }
+      for (let i = 0; i < n; i++) { const u = (i + .5) / n, su = forza * sin(t * 15 - abs(u - .5) * 7); c.drawImage(foglio, sx + w * i / n, sy, w / n, h, SX + 86 * i / n, y + 2.2 * su * sin(u * PI), 86 / n + .5, 62 * (1 - .17 * forza - .15 * su)); }
+      return;
+    }
+    if (q2 > 0) { lembo(1, 2, 0, a, y, 1, 'x', a); lembo(0, 1, 0, a - 21.5, y, q2, 'x', a); lembo(3, 1, 0, a + 43, y, q2, 'x', a + 43); return; }
+    lembo(1, 1, 0, a, y, 1, 'x', a); if (q1 > 0) lembo(2, 1, 0, a + 21.5, y, q1, 'x', a + 21.5);
+  }
+  function mollette(t) { c.fillStyle = '#c4281b'; [SX + 3, DX - 6].forEach((x, i) => { const q = pop(t, 4.55 + i * .4, 4.75 + i * .4); if (q > 0) c.fillRect(x, FILO - 4 - 6 * (1 - lim(q)), 3, 8); }); }
   function donna(t) {
-    const x = tappe(t, [[.1, 541], [.8, 548], [1.9, 666], [2.4, 666], [3.7, DX - 27], [4.9, DX - 27], [6.7, 548], [7.4, 541]]), sotto = 100 * (1 - tra(t, 0, .8)) + 100 * tra(t, 6.7, 7.45);
-    const verso = t < 4.65 ? 1 : gira(t, 4.65, 1), cammina = ponte(t, .1, .2, 1.8, 1.9) + .6 * ponte(t, 2.4, 2.5, 3.6, 3.7) + ponte(t, 4.95, 5.05, 7.3, 7.4), y = 109 + sotto - 1.8 * cammina * abs(sin(t * 9.5));
-    const appunta = ponte(t, 1.8, 2.05, 2.3, 2.45) + ponte(t, 3.6, 3.75, 4, 4.2), tiene = ponte(t, 1.8, 2.05, 3.95, 4.25), liscia = ponte(t, 4.05, 4.25, 4.5, 4.65);
-    if (t > 1.95 && t < 4.4) { telo.u = t < 2.3 ? .06 : (x + 27 - SX) / (DX - SX); telo.u = max(.06, min(1, telo.u)); telo.alfa = 1; }
-    entro(480, -60, 420, 146, () => con({ x, y, sx: verso, r: .02 * cammina * sin(t * 9.5) }, () => {
-      // Il braccio dietro, poi il vestito mosso dal vento, poi la testa e il braccio davanti.
-      const a1 = 1.15 - 1.92 * tiene + .25 * cammina * sin(t * 9.5) * (1 - tiene), a2 = .75 - 1.4 * max(tiene * .92, appunta) + .55 * liscia * sin(t * 9);
-      con({ x: 5, y: -85, r: a1 }, 'bracciod');
-      const [sx, sy, w, h, a, b] = P.vestito, soffio = .5 + .5 * sin(t * 1.7);
-      for (let i = 0; i < h; i += 2) { const k = i / h, q = k > .3 ? pow((k - .3) / .7, 1.4) : 0; c.drawImage(foglio, sx, sy + i, w, 2, a + q * verso * ((3 + 5 * soffio) * (.6 + .4 * sin(t * 5 - k * 5)) + 3 * cammina * sin(t * 9.5)), b + i / 2, w / 2, 1.35); }
-      con({ px: 0, py: -97, r: -.12 * tiene + .1 * liscia }, 'capo');
-      con({ x: 2, y: -85, r: a2 }, () => { if (t < 3.7) { const g = 1 - .75 * tra(t, 2.4, 3.6); con({ x: 30, y: 3, r: -a2, sx: g, sy: g }, 'piegato'); } timbra('bracciod'); }); }));
+    const x = tappe(t, [[.1, 541], [.8, 548], [1.95, META - 4], [5.35, META - 4], [7.1, 548], [7.75, 541]]), sotto = 100 * (1 - tra(t, 0, .8)) + 100 * tra(t, 7.05, 7.75);
+    const verso = t < 5.1 ? 1 : gira(t, 5.1, 1), cammina = ponte(t, .1, .2, 1.85, 1.95) + ponte(t, 5.4, 5.5, 7.6, 7.7), y = 109 + sotto - 1.8 * cammina * abs(sin(t * 9.5));
+    // Le mani seguono gli angoli del lenzuolo, poi mettono le mollette.
+    const tiene = tra(t, 1.95, 2.3) * (1 - tra(t, 5, 5.25)), largo = 9.5 + 10 * tra(t, 2.45, 2.72) + 14 * tra(t, 2.74, 3.05), alto = cima(t) + 2;
+    const mani = [[META - largo - 3 * ponte(t, 4.4, 4.55, 4.7, 4.85), alto], [META + largo + 3 * ponte(t, 4.8, 4.95, 5, 5.15), alto]];
+    const riposo = [[x - 6 * verso + 5 * cammina * sin(t * 9.5), y - 54], [x + 25 * verso, y - 64]];
+    const mano = mani.map((m, i) => [riposo[i][0] + (m[0] - riposo[i][0]) * tiene, riposo[i][1] + (m[1] - riposo[i][1]) * tiene]);
+    const braccio = i => { const px = x + (i ? 4 : 2) * verso, py = y - 85, dx = mano[i][0] - px, dy = mano[i][1] - py; con({ x: px, y: py, r: Math.atan2(dy, dx), sx: Math.hypot(dx, dy) / 33 }, 'bracciod'); };
+    entro(480, -60, 420, 146, () => {
+      braccio(0);
+      con({ x, y, sx: verso, r: .02 * cammina * sin(t * 9.5) }, () => {
+        const [sx, sy, w, h, a, b] = P.vestito, soffio = .5 + .5 * sin(t * 1.7);
+        for (let i = 0; i < h; i += 2) { const k = i / h, q = k > .3 ? pow((k - .3) / .7, 1.4) : 0; c.drawImage(foglio, sx, sy + i, w, 2, a + q * verso * ((3 + 5 * soffio) * (.6 + .4 * sin(t * 5 - k * 5)) + 3 * cammina * sin(t * 9.5)), b + i / 2, w / 2, 1.35); }
+        con({ px: 0, py: -97, r: -.1 * ponte(t, 3.2, 3.4, 3.6, 3.9) + .06 * tiene * sin(t * 4) }, 'capo'); });
+      if (t < 2.2) { const q = tra(t, 1.95, 2.18), hx = mano[1][0] + 2, hy = mano[1][1] + 6; con({ x: hx + (META - hx) * q, y: hy + (cima(t) + 13 - hy) * q, sx: 1 + .08 * q, sy: 1 + .25 * q }, 'piegato'); }
+      braccio(1);
+    });
+  }
+  // Il pezzo di filo che passa davanti a lei quando sta dietro.
+  function filo() {
+    c.strokeStyle = '#fff4d8'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(562, 5);
+    c.bezierCurveTo(562 + 143 / 6, 5 + 11 / 6, 705 - 48, 16, 705, 16); c.bezierCurveTo(705 + 48, 16, 850 - 145 / 6, 5 + 11 / 6, 850, 5); c.stroke();
   }
 
   // --- Chi è di scena: uno alla volta, e mai insieme alla storiella di una finestra
-  const scene = { balcone: { d: 7.7, f: balcone }, terrazza: { d: 7.5, f: donna } }, vive = {}, smette = {};
+  const scene = { balcone: { d: 7.7, f: balcone }, terrazza: { d: 7.8, f: donna } }, vive = {}, smette = {};
   let sopra = '';
-  function smetti(tranne) { for (const k in vive) if (k !== tranne) smette[k] ??= 0; }
+  function smetti(tranne) { for (const k in vive) if (k !== tranne) { smette[k] ??= 0; if (k === 'terrazza') telo.via = telo.steso; } }
   function chiama(k) {
     sopra = k; if (Finestre.ferme()) return;
     Finestre.smetti(); smetti(k);
     if (k in smette) { delete smette[k]; vive[k] = 0; }
-    if (!(k in vive)) { vive[k] = 0; if (k === 'terrazza') telo.via = telo.u > 0; }
+    if (!(k in vive)) { vive[k] = 0; if (k === 'terrazza') telo.via = telo.steso; }
   }
   for (const z of palazzo.querySelectorAll('.zona')) {
     z.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') chiama(z.dataset.scena); });
@@ -83,25 +117,30 @@ const Vicini = (() => {
   function recita(k) { if (!(k in vive)) return; c.save(); if (k in smette) c.globalAlpha = 1 - liscio(smette[k]); scene[k].f(vive[k]); c.restore(); }
   return {
     foglio, smetti,
-    // Prima dei panni: il balcone. telaio = la tela, dt = tempo passato.
-    balcone(tela, dt) {
+    // Dietro i panni: il balcone, e la donna quando è dall'altra parte del filo. tela = dove si disegna, dt = tempo passato.
+    dietro(tela, dt) {
       c = tela; if (!foglio.naturalWidth) return;
       for (const k in vive) { if (k in smette) smette[k] += dt / .22; if ((vive[k] += dt) >= scene[k].d || smette[k] >= 1) { delete vive[k]; delete smette[k]; } }
-      recita('balcone');
+      recita('balcone'); if (vive.terrazza >= DIETRO) { recita('terrazza'); filo(); }
     },
-    // Dopo i panni: il lenzuolo, la donna e la ringhiera davanti a tutti. strisce = come si muove un panno al vento.
-    terrazza(tela, dt, strisce) {
+    // Davanti ai panni: il lenzuolo, la donna e la ringhiera davanti a tutti. strisce = come si muove un panno al vento.
+    davanti(tela, dt, strisce) {
       c = tela; if (!foglio.naturalWidth) return;
-      const di = 'terrazza' in vive, t = vive.terrazza;
-      if (telo.u) {
-        if (telo.via) { telo.alfa -= dt / .3; }                                     // ricomincia: quello di prima è già asciutto
-        else if (!di && telo.u < 1) telo.alfa -= dt / .25;                          // interrotta a metà
-        else if (!di && (telo.resta += dt) > 12 && sopra !== 'terrazza') telo.alfa -= dt / .6;
-        if (di) telo.resta = 0;
-        if (telo.alfa <= 0) { telo.u = 0; telo.via = false; }
+      const t = vive.terrazza, di = t !== undefined, velo = 'terrazza' in smette ? 1 - liscio(smette.terrazza) : 1;
+      // Sul filo il lenzuolo resta finché il mouse è lì: poi il posto torna libero, e la volta dopo lei ne porta un altro.
+      if (telo.steso) {
+        if (telo.via) telo.alfa -= dt / .3; else if (!di && sopra !== 'terrazza' && (telo.resta += dt) > 1.5) telo.alfa -= dt / .5;
+        if (telo.alfa <= 0) { telo.steso = telo.via = false; telo.alfa = 1; }
       }
-      const steso = () => { if (!telo.u) return; const [x, y, w, h] = P.lenzuolo, cade = di && !telo.via ? .25 + .75 * tra(t, 2, 2.5) : 1; c.save(); c.globalAlpha = lim(telo.alfa); strisce(foglio, x, y, w, h, SX, (DX - SX) * telo.u, 13, 62 * cade); c.fillStyle = '#c4281b'; for (const v of [0, 1]) if (!v || telo.u > .97) c.fillRect(SX + 2 + v * (DX - SX - 7), 9, 3, 8); c.restore(); };
-      steso(); recita('terrazza'); timbra('terrazza');
+      if (di && t >= APPESO && !telo.steso && velo === 1) { telo.steso = true; telo.alfa = 1; telo.resta = 0; }
+      if (di && t < DIETRO) recita('terrazza');
+      c.save(); c.globalAlpha = velo;
+      if (di && t >= 2.2 && t < APPESO) apre(t);
+      c.restore();
+      if (telo.steso) { c.save(); c.globalAlpha = lim(telo.alfa); strisce(foglio, ...P.lenzuolo.slice(0, 4), SX, DX - SX, FILO, 62, 2.9, di && !telo.via ? .8 * tra(t, APPESO, APPESO + 1.2) : .8); mollette(di && !telo.via ? t : 9); c.restore(); }
+      // Le dita davanti alla stoffa.
+      if (di && t > 2.1 && t < 5.1) { c.save(); c.globalAlpha = velo; c.fillStyle = '#e9a77f'; const l = 9.5 + 10 * tra(t, 2.45, 2.72) + 14 * tra(t, 2.74, 3.05), via = 1 - tra(t, 4.95, 5.1); for (const [x, y] of [[META - l - 3 * ponte(t, 4.4, 4.55, 4.7, 4.85), cima(t) + 1], [META + l + 3 * ponte(t, 4.8, 4.95, 5, 5.15), cima(t) + 1]]) { c.beginPath(); c.ellipse(x, y, 3.4 * via, 3 * via, 0, 0, 7); c.fill(); } c.restore(); }
+      timbra('terrazza');
     }
   };
 })();

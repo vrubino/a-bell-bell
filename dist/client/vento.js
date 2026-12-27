@@ -104,8 +104,8 @@
 
   function disegna(t, dt = 0) {
     c.clearRect(-ox - 5, -oy - 5, largo + 10, alto + 10);
-    if (t) { Finestre.disegna(c, dt, s); Vicini.balcone(c, dt); }
-    stendi(t); Vicini.terrazza(c, dt, (...q) => strisce(t, ...q, 2.9, .8)); vola(t); if (t) rotola(dt);
+    if (t) { Finestre.disegna(c, dt, s); Vicini.dietro(c, dt); }
+    stendi(t); Vicini.davanti(c, dt, (...q) => strisce(t, ...q)); vola(t); if (t) rotola(dt);
   }
 
   // Il tempo scorre solo quando il palazzo si vede.
