@@ -241,3 +241,6 @@ body:not(.compact) .heroCopy{width:51%;padding:clamp(54px,5.25vw,80px) 0}
 .essay .inText{display:inline;font:inherit;font-style:italic;color:var(--blue);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}.essay .inText:hover{text-decoration-thickness:2px}
 .zona{position:absolute}
 .palazzo.carezza .finestre a{cursor:url(mano1.png) 4 24,pointer;cursor:image-set(url(mano1.png) 1x,url(mano2.png) 2x) 4 24,pointer}
+::selection{background:#ffcb54;color:#13274c;text-shadow:none}
+/* nel titolo le righe sono vicine e il riquadro coprirebbe le lettere: diventano gialle loro */
+.heroCopy h1::selection,.heroCopy h1 *::selection{background:transparent;color:#ffcb54}
