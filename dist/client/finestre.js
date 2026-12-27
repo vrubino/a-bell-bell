@@ -250,10 +250,11 @@ const Finestre = (() => {
   carta.className = 'cartellino'; carta.append(parola, vuol); palazzo.append(carta);
   const porte = [...palazzo.querySelectorAll('.finestre a')];
   let aperta = null;
+  // Una storiella alla volta: quella di un'altra finestra si interrompe.
+  function smetti(tranne) { for (const v in vive) if (v !== tranne) smette[v] ??= 0; }
   function apri(a) {
     const k = a.dataset.lettera, f = FINESTRE[k]; chiudi(); aperta = a;
-    // Una storiella alla volta: quella di un'altra finestra si interrompe.
-    for (const v in vive) if (v !== k) smette[v] ??= 0;
+    smetti(k);
     if (!ferme()) { if (k in smette) { delete smette[k]; vive[k] = 0; } vive[k] ??= 0; }
     parola.textContent = f.parola; vuol.textContent = f.vuol; a.classList.add('aperta'); a.classList.toggle('ferma', ferme()); carta.classList.add('su');
     const P = palazzo.getBoundingClientRect(), r = a.getBoundingClientRect(), w = carta.offsetWidth, bordo = 6;
@@ -268,7 +269,7 @@ const Finestre = (() => {
   }
 
   return {
-    ferme, ascolta(f) { calma.addEventListener('change', f); mouse.addEventListener('change', f); },
+    ferme, smetti, ascolta(f) { calma.addEventListener('change', f); mouse.addEventListener('change', f); },
     disegna(tela, dt, scala) {
       if (!foglio.naturalWidth) return;
       c = tela;

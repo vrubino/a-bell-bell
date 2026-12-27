@@ -28,19 +28,19 @@
   const vento = t => .30 + .22 * Math.sin(t * .43) + .20 * Math.sin(t * .97 + 1.3) + .12 * Math.sin(t * 1.9 + .4);
 
   // Ogni panno è una striscia di fette appese al filo: ognuna si piega un po' più di quella sopra.
-  const capi = [[585, 631.5, 12, 0], [631.5, 712, 16, 1.7], [712, 756, 20, 3.1], [756, 842, 16, 4.6]];
-  function stendi(t) {
-    if (!panni.naturalWidth) return;
-    for (const [x0, x1, y0, fase] of capi) {
-      const w = Math.max(.02, vento(t - (x0 - 585) / 420)), passo = 1.5;
-      let dx = 0, y = y0;
-      for (let v = y0; v < 84; v += passo) {
-        const k = (v - y0) / 52;
-        const a = t === 0 ? 0 : Math.max(-.5, Math.min(1.15, w * (.35 + .95 * k) + (.10 + .34 * w) * Math.sin(t * 5.2 - k * 3.6 + fase) * Math.min(1, k * 2.2)));
-        c.drawImage(panni, (x0 - 560) * 2, v * 2, (x1 - x0) * 2, passo * 2, x0 + dx, y, x1 - x0, passo + .7);
-        dx += Math.sin(a) * passo; y += Math.cos(a) * passo;
-      }
+  const capi = [[565, 643, 6, 0], [643, 687, 10, 1.7], [773, 850, 6, 4.6]];   // fra il secondo e il terzo c'è posto per il lenzuolo
+  function strisce(t, foglio, sx, sy, sw, sh, x0, larghezza, y0, altezza, fase = 0, forza = 1) {
+    const w = Math.max(.02, vento(t - (x0 - 585) / 420)) * forza, n = Math.ceil(altezza / 1.5), passo = altezza / n;
+    let dx = 0, y = y0;
+    for (let i = 0; i < n; i++) {
+      const k = i * 1.5 / 52;
+      const a = t === 0 ? 0 : Math.max(-.5, Math.min(1.15, w * (.35 + .95 * k) + (.10 + .34 * w) * Math.sin(t * 5.2 - k * 3.6 + fase) * Math.min(1, k * 2.2)));
+      c.drawImage(foglio, sx, sy + sh * i / n, sw, sh / n, x0 + dx, y, larghezza, passo + .7);
+      dx += Math.sin(a) * passo; y += Math.cos(a) * passo;
     }
+  }
+  function stendi(t) {
+    if (panni.naturalWidth) for (const [x0, x1, y0, fase] of capi) strisce(t, panni, (x0 - 560) * 2, y0 * 2, (x1 - x0) * 2, (84 - y0) * 2, x0, x1 - x0, y0, 84 - y0, fase);
   }
 
   // --- Rondini: volteggiano sopra i tetti, qualche colpo d'ala e poi planano.
@@ -104,8 +104,8 @@
 
   function disegna(t, dt = 0) {
     c.clearRect(-ox - 5, -oy - 5, largo + 10, alto + 10);
-    if (t) Finestre.disegna(c, dt, s);
-    stendi(t); vola(t); if (t) rotola(dt);
+    if (t) { Finestre.disegna(c, dt, s); Vicini.balcone(c, dt); }
+    stendi(t); Vicini.terrazza(c, dt, (...q) => strisce(t, ...q, 2.9, .8)); vola(t); if (t) rotola(dt);
   }
 
   // Il tempo scorre solo quando il palazzo si vede.
@@ -122,5 +122,5 @@
   new IntersectionObserver(v => { visibile = v[v.length - 1].isIntersecting; decidi(); }).observe(palazzo);
   document.addEventListener('visibilitychange', decidi);
   Finestre.ascolta(decidi);
-  for (const im of [panni, palla]) im.addEventListener('load', () => { if (Finestre.ferme() && pronto) disegna(0); });
+  for (const im of [panni, palla, Vicini.foglio]) im.addEventListener('load', () => { if (Finestre.ferme() && pronto) disegna(0); });
 })();
