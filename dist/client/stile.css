@@ -244,20 +244,20 @@ body:not(.compact) .heroCopy{width:51%;padding:clamp(54px,5.25vw,80px) 0}
 ::selection{background:#ffcb54;color:#13274c;text-shadow:none}
 /* nel titolo le righe sono vicine e il riquadro coprirebbe le lettere: diventano gialle loro */
 .heroCopy h1::selection,.heroCopy h1 *::selection{background:transparent;color:#ffcb54}
-/* Scorrendo, la testata, la ricerca e l'indice restano in alto e si stringono (body.giu).
+/* Fuori dalla home, scorrendo, la testata, la ricerca e l'indice restano in alto e si stringono (body.giu).
    Quello che perdono in altezza diventa margine: la pagina sotto non salta. */
 @media screen and (min-height:540px){
-body:has(#letters)>header{position:sticky;top:0;z-index:5;background:var(--paper)}
+body.compact:has(#letters)>header{position:sticky;top:0;z-index:5;background:var(--paper)}
 .compact #sky{position:sticky;z-index:4;top:80px}
 .liscia>header,.liscia .bar,.liscia #sky,.liscia .heroCopy,.liscia .alphabet,.liscia .letters{transition:height .18s,min-height .18s,margin .18s,padding .18s,top .18s,box-shadow .18s}
 .giu .bar{height:60px}.giu>header{margin-bottom:20px}.giu .bar nav a[aria-current]:after{bottom:7px}
 .giu.compact #sky{top:60px;margin-bottom:26px}.giu.compact .heroCopy{padding:10px 0}
-.bar nav.open{top:100%}
+.compact:has(#letters) .bar nav.open{top:100%}
 }
 @media screen and (min-height:540px) and (min-width:721px){
-.alphabet{position:sticky;z-index:3;top:80px;background:var(--paper)}.compact .alphabet{top:180px}
-.giu .alphabet{top:60px}.giu.compact .alphabet{top:134px;box-shadow:0 8px 20px -10px #13274c40;margin-bottom:14px}.giu.compact .letters{min-height:50px}
+.compact .alphabet{position:sticky;z-index:3;top:180px;background:var(--paper)}
+.giu.compact .alphabet{top:134px;box-shadow:0 8px 20px -10px #13274c40;margin-bottom:14px}.giu.compact .letters{min-height:50px}
 }
-@media screen and (min-height:540px) and (min-width:721px) and (max-width:890px){.compact #sky{top:68px}.compact .alphabet{top:168px}.alphabet{top:68px}.giu .bar{height:58px}.giu>header{margin-bottom:10px}.giu.compact #sky{top:58px}.giu .alphabet{top:58px}.giu.compact .alphabet{top:132px}}
+@media screen and (min-height:540px) and (min-width:721px) and (max-width:890px){.compact #sky{top:68px}.compact .alphabet{top:168px}.giu .bar{height:58px}.giu>header{margin-bottom:10px}.giu.compact #sky{top:58px}.giu.compact .alphabet{top:132px}}
 @media screen and (min-height:540px) and (max-width:720px){.compact #sky{top:68px}.giu .bar{height:56px}.giu>header{margin-bottom:12px}.giu.compact #sky{top:56px;margin-bottom:14px;box-shadow:0 8px 20px -10px #13274c66}.giu.compact .heroCopy{padding:7px 0}}
 @media(prefers-reduced-motion:reduce){.liscia *{transition:none!important}}

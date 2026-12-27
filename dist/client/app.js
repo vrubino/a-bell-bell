@@ -270,7 +270,7 @@ modal.addEventListener('keydown',e=>{
 });
 // Le fasce in alto si stringono appena si scende (vedi body.giu in stile.css).
 let liscia=0;
-const stringi=()=>{const giu=window.scrollY>=64,b=document.body.classList;if(giu===b.contains('giu'))return;
+const stringi=()=>{const b=document.body.classList,giu=window.scrollY>=64&&b.contains('compact');if(giu===b.contains('giu'))return;
  // Il movimento serve solo qui: cambiando pagina le fasce prendono subito la loro misura.
  b.add('liscia');clearTimeout(liscia);liscia=setTimeout(()=>b.remove('liscia'),260);b.toggle('giu',giu)};
 addEventListener('scroll',stringi,{passive:true});stringi();
