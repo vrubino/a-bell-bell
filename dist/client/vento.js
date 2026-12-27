@@ -147,7 +147,7 @@
     const gara = Finestre.gara(), soffia = gara && gara.t > 1.15 && gara.t < 2.3 ? 1 : 0; raffica += (soffia - raffica) * (1 - Math.exp(-dt * 6));
     c.clearRect(-ox - 5, -oy - 5, largo + 10, alto + 10);
     if (t) { Finestre.disegna(c, dt, s); Vicini.dietro(c, dt); }
-    stendi(t); Vicini.davanti(c, dt, (...q) => strisce(t, ...q)); if (t) Finestre.cielo(c); vola(t, dt); if (t) rotola(dt);
+    vola(t, dt); stendi(t); Vicini.davanti(c, dt, (...q) => strisce(t, ...q)); if (t) Finestre.cielo(c); if (t) rotola(dt);
   }
 
   // Il tempo scorre solo quando il palazzo si vede.
