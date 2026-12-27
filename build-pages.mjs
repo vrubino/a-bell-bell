@@ -13,7 +13,7 @@ const read = name => readFileSync(join(src, name), 'utf8');
 const copy = name => copyFileSync(join(src, name), join(out, name));
 for (const name of [
   'ab.svg', 'marchio.svg', 'palazzo.webp', 'panni.webp', 'palla.webp', 'disegni.webp',
-  'fila5.webp', 'fila10.webp', 'fila10t.webp', 'fila15.webp', 'fila15t.webp', 'animaletti.webp', 'gente.webp',
+  'fila5.webp', 'fila10.webp', 'fila10t.webp', 'fila15.webp', 'fila15t.webp', 'animaletti.webp', 'gente.webp', 'mano1.png', 'mano2.png',
   ...[...'ABCDEFGJLMNOPQRSTUVZ'].map(l => `finestra${l}.webp`),
   'sans.woff2', 'serif.woff2', 'serifi.woff2', 'sans-OFL.txt', 'serif-OFL.txt',
   'stile.css', 'quiz.css', 'voci.js', 'archivio.js', 'fila.js', 'quiz.js', 'app.js', 'finestre.js', 'vento.js'

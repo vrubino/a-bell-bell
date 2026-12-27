@@ -240,3 +240,4 @@ body:not(.compact) .heroCopy{width:51%;padding:clamp(54px,5.25vw,80px) 0}
 .letterWord h2{font-size:clamp(1.55rem,7.1vw,2.2rem)}.letterText>p{font-size:1.04rem;line-height:1.45;margin-top:6px}.letterWord .playPair{gap:10px}.letterWord blockquote{margin:10px 0 0;padding-left:13px}.letterWord blockquote p{font-size:1.16rem;line-height:1.35}.letterWord blockquote span{font-size:.95rem;line-height:1.4;display:block;margin-top:3px}}
 .essay .inText{display:inline;font:inherit;font-style:italic;color:var(--blue);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}.essay .inText:hover{text-decoration-thickness:2px}
 .zona{position:absolute}
+.palazzo.carezza .finestre a{cursor:url(mano1.png) 4 24,pointer;cursor:image-set(url(mano1.png) 1x,url(mano2.png) 2x) 4 24,pointer}
