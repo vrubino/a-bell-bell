@@ -2,26 +2,26 @@
 // o = centro del davanzale; a = apertura della finestra; v = finestra vuota nel foglio;
 // p = pezzi del disegno nel foglio (x, y, larghezza, altezza, posto nel palazzo).
 const FINESTRE = {
-  A: { id: "P0156", parola: "Acjìdde", vuol: "uccello", o: [119, 398], a: [56, 192, 126, 208, 0], v: [0, 771, 123, 80, 56, 321], p: {"zampe": [50, 437, 31, 24, 111, 377], "busto": [516, 298, 111, 71, 56, 321], "ala": [577, 381, 53, 36, 84, 344], "testa": [351, 437, 35, 13, 144, 330]} },
-  B: { id: "P0640", parola: "Baccalè", vuol: "baccalà", o: [289, 384], a: [226, 178, 126, 208, 0], v: [235, 771, 122, 74, 230, 304], p: {"corpo": [243, 298, 122, 74, 230, 304], "fritto": [0, 298, 133, 81, 223, 301], "padella": [632, 381, 144, 35, 230, 355]} },
-  C: { id: "P0857", parola: "Cambène", vuol: "campana", o: [459, 378], a: [396, 178, 126, 208, 1], v: [250, 662, 90, 100, 415, 279], p: {"corpo": [237, 437, 21, 21, 448, 358], "campana": [515, 193, 90, 93, 415, 279]} },
-  D: { id: "P1544", parola: "Diavulìcchj", vuol: "peperoncino", o: [629, 382], a: [566, 178, 126, 208, 0], v: [68, 662, 101, 106, 580, 277], p: {"corpo": [766, 0, 101, 106, 580, 277], "vampa": [275, 0, 109, 125, 576, 256]} },
-  E: { id: "P1631", parola: "Edre", vuol: "edera", o: [799, 384], a: [736, 178, 126, 208, 0], v: [0, 469, 146, 191, 726, 269], p: {"corpo": [0, 0, 146, 191, 726, 269], "foglia": [17, 437, 31, 30, 784, 317]} },
-  F: { id: "P1772", parola: "Fechedìnj", vuol: "fichi d’India", o: [965, 394], a: [902, 188, 126, 208, 1], v: [496, 469, 80, 118, 926, 281], p: {"corpo": [386, 0, 80, 118, 926, 281], "fiore": [857, 381, 30, 33, 951, 328]} },
-  G: { id: "P2018", parola: "Gràppe", vuol: "grappolo", o: [1150, 394], a: [1087, 188, 126, 208, 0], v: [780, 469, 94, 108, 1105, 297], p: {"corpo": [670, 0, 94, 108, 1105, 297]} },
-  J: { id: "P2099", parola: "Jàtte", vuol: "gatto", o: [119, 666], a: [56, 460, 126, 208, 1], v: [148, 469, 95, 155, 83, 572], p: {"corpo": [135, 298, 38, 76, 140, 651], "gatto": [124, 193, 74, 102, 83, 572]} },
-  L: { id: "P2154", parola: "Làmbe", vuol: "lampada", o: [289, 652], a: [226, 446, 126, 208, 0], v: [0, 662, 66, 107, 257, 547], p: {"corpo": [457, 193, 56, 96, 262, 547], "fiamma": [400, 381, 25, 42, 277, 594], "sopra": [175, 298, 66, 76, 257, 578]} },
-  M: { id: "P2335", parola: "Marajòttele", vuol: "rana", o: [459, 652], a: [396, 446, 126, 208, 1], v: [743, 662, 134, 82, 393, 577], p: {"corpo": [739, 193, 134, 82, 393, 577]} },
-  N: { id: "P3011", parola: "Nettevàgghj", vuol: "pipistrello", o: [629, 642], a: [566, 446, 126, 208, 0], v: [613, 662, 128, 84, 566, 550], p: {"alasx": [689, 298, 61, 63, 566, 563], "aladx": [752, 298, 61, 62, 633, 563], "testa": [695, 193, 42, 84, 609, 550]} },
-  O: { id: "P3314", parola: "Ore", vuol: "ora", o: [799, 651], a: [736, 446, 126, 208, 0], v: [431, 662, 92, 98, 754, 558], p: {"corpo": [289, 193, 92, 98, 754, 558], "ore": [260, 437, 21, 21, 782, 586], "minuti": [0, 437, 15, 30, 796, 576], "perno": [388, 437, 12, 10, 793, 598]} },
-  P: { id: "P3526", parola: "Pèchere", vuol: "pecora", o: [965, 662], a: [902, 456, 126, 208, 0], v: [125, 771, 108, 77, 917, 587], p: {"corpo": [176, 437, 59, 22, 935, 642], "lana": [367, 298, 95, 74, 917, 587], "testa": [265, 381, 50, 46, 975, 588], "nudo": [317, 381, 81, 45, 918, 607], "rasoio": [184, 381, 30, 53, 951, 553]} },
-  Q: { id: "P4010", parola: "Quintadèceme", vuol: "plenilunio", o: [1150, 655], a: [1087, 456, 126, 208, 1], v: [525, 662, 86, 86, 1108, 571], p: {"corpo": [607, 193, 86, 86, 1108, 571], "berretto": [0, 381, 104, 54, 1110, 557]} },
-  R: { id: "P4182", parola: "Rezòle", vuol: "brocca di creta", o: [119, 934], a: [56, 728, 126, 208, 0], v: [342, 662, 87, 100, 84, 840], p: {"corpo": [200, 193, 87, 100, 84, 840], "creta": [427, 381, 73, 40, 84, 901], "tornio": [83, 437, 91, 24, 74, 924], "vaso": [383, 193, 72, 98, 84, 841]} },
-  S: { id: "P4589", parola: "Scherzòne", vuol: "serpente", o: [289, 920], a: [226, 714, 126, 208, 1], v: [245, 469, 125, 152, 232, 833], p: {"corpo": [148, 0, 125, 152, 232, 833]} },
-  T: { id: "P5195", parola: "Taràntele", vuol: "ragno", o: [459, 916], a: [396, 714, 126, 208, 0], v: [372, 469, 122, 127, 398, 795], p: {"corpo": [464, 298, 4, 74, 457, 793], "ragno": [0, 193, 122, 103, 398, 819], "tamburello": [470, 298, 44, 73, 438, 844]} },
-  U: { id: "P5511", parola: "Uève", vuol: "uovo", o: [629, 920], a: [566, 714, 126, 208, 1], v: [171, 662, 77, 103, 591, 823], p: {"corpo": [106, 381, 76, 53, 592, 873], "uovo": [629, 298, 58, 67, 601, 823], "coppa": [778, 381, 77, 33, 591, 871], "lustro": [283, 437, 12, 20, 615, 841], "pulcino": [815, 298, 43, 56, 609, 832]} },
-  V: { id: "P5742", parola: "Vòlpe", vuol: "volpe", o: [799, 920], a: [736, 714, 126, 208, 0], v: [578, 469, 92, 110, 754, 818], p: {"corpo": [468, 0, 92, 110, 754, 818], "piuma": [502, 381, 73, 38, 791, 871]} },
-  Z: { id: "P5836", parola: "Zàppe", vuol: "zappa", o: [965, 930], a: [902, 724, 126, 208, 0], v: [672, 469, 106, 109, 919, 828], p: {"corpo": [562, 0, 106, 109, 919, 828], "terra": [297, 437, 52, 20, 984, 917], "germoglio": [216, 381, 47, 47, 989, 880]} }
+  A: { id: "P0156", parola: "Acjìdde", vuol: "uccello", o: [119, 398], a: [56, 192, 126, 208, 0], v: [0, 768, 123, 80, 56, 321], p: {"zampe": [150, 437, 31, 24, 111, 377], "busto": [516, 298, 111, 71, 56, 321], "ala": [502, 381, 53, 36, 84, 344], "testa": [491, 437, 35, 13, 144, 330]} },
+  B: { id: "P0640", parola: "Baccalè", vuol: "baccalà", o: [289, 384], a: [226, 178, 126, 208, 0], v: [235, 768, 122, 74, 230, 304], p: {"corpo": [243, 298, 122, 74, 230, 304], "fritto": [0, 298, 133, 81, 223, 301], "padella": [557, 381, 144, 35, 230, 355]} },
+  C: { id: "P0857", parola: "Cambène", vuol: "campana", o: [459, 378], a: [396, 178, 126, 208, 1], v: [250, 659, 90, 100, 415, 279], p: {"corpo": [337, 437, 21, 21, 448, 358], "campana": [515, 193, 90, 93, 415, 279]} },
+  D: { id: "P1544", parola: "Diavulìcchj", vuol: "peperoncino", o: [629, 382], a: [566, 178, 126, 208, 0], v: [68, 659, 101, 106, 580, 277], p: {"corpo": [766, 0, 101, 106, 580, 277], "vampa": [275, 0, 109, 125, 576, 256]} },
+  E: { id: "P1631", parola: "Edre", vuol: "edera", o: [799, 384], a: [736, 178, 126, 208, 0], v: [0, 466, 146, 191, 726, 269], p: {"corpo": [0, 0, 146, 191, 726, 269], "foglia": [831, 381, 31, 30, 784, 317]} },
+  F: { id: "P1772", parola: "Fechedìnj", vuol: "fichi d’India", o: [965, 394], a: [902, 188, 126, 208, 1], v: [496, 466, 80, 118, 926, 281], p: {"corpo": [386, 0, 80, 118, 926, 281], "fiore": [782, 381, 30, 33, 951, 328]} },
+  G: { id: "P2018", parola: "Gràppe", vuol: "grappolo", o: [1150, 394], a: [1087, 188, 126, 208, 0], v: [780, 466, 94, 108, 1105, 297], p: {"corpo": [670, 0, 94, 108, 1105, 297]} },
+  J: { id: "P2099", parola: "Jàtte", vuol: "gatto", o: [119, 666], a: [56, 460, 126, 208, 1], v: [148, 466, 95, 155, 83, 572], p: {"corpo": [135, 298, 38, 76, 140, 651], "gatto": [124, 193, 74, 102, 83, 572]} },
+  L: { id: "P2154", parola: "Làmbe", vuol: "lampada", o: [289, 652], a: [226, 446, 126, 208, 0], v: [0, 659, 66, 107, 257, 547], p: {"corpo": [457, 193, 56, 96, 262, 547], "fiamma": [400, 381, 25, 42, 277, 594], "sopra": [175, 298, 66, 76, 257, 578]} },
+  M: { id: "P2335", parola: "Marajòttele", vuol: "rana", o: [459, 652], a: [396, 446, 126, 208, 1], v: [743, 659, 134, 82, 393, 577], p: {"corpo": [739, 193, 134, 82, 393, 577]} },
+  N: { id: "P3011", parola: "Nettevàgghj", vuol: "pipistrello", o: [629, 642], a: [566, 446, 126, 208, 0], v: [613, 659, 128, 84, 566, 550], p: {"alasx": [689, 298, 61, 63, 566, 563], "aladx": [752, 298, 61, 62, 633, 563], "testa": [695, 193, 42, 84, 609, 550]} },
+  O: { id: "P3314", parola: "Ore", vuol: "ora", o: [799, 651], a: [736, 446, 126, 208, 0], v: [431, 659, 92, 98, 754, 558], p: {"corpo": [289, 193, 92, 98, 754, 558], "ore": [360, 437, 21, 21, 782, 586], "minuti": [814, 381, 15, 30, 796, 576], "perno": [528, 437, 12, 10, 793, 598]} },
+  P: { id: "P3526", parola: "Pèchere", vuol: "pecora", o: [965, 662], a: [902, 456, 126, 208, 0], v: [125, 768, 108, 77, 917, 587], p: {"corpo": [276, 437, 59, 22, 935, 642], "lana": [367, 298, 95, 74, 917, 587], "testa": [265, 381, 50, 46, 975, 588], "nudo": [317, 381, 81, 45, 918, 607], "rasoio": [184, 381, 30, 53, 951, 553]} },
+  Q: { id: "P4010", parola: "Quintadèceme", vuol: "plenilunio", o: [1150, 655], a: [1087, 456, 126, 208, 1], v: [525, 659, 86, 86, 1108, 571], p: {"corpo": [607, 193, 86, 86, 1108, 571], "berretto": [0, 381, 104, 54, 1110, 557]} },
+  R: { id: "P4182", parola: "Rezòle", vuol: "brocca di creta", o: [119, 934], a: [56, 728, 126, 208, 0], v: [342, 659, 87, 100, 84, 840], p: {"corpo": [200, 193, 87, 100, 84, 840], "creta": [427, 381, 73, 40, 84, 901], "tornio": [183, 437, 91, 24, 74, 924], "vaso": [383, 193, 72, 98, 84, 841]} },
+  S: { id: "P4589", parola: "Scherzòne", vuol: "serpente", o: [289, 920], a: [226, 714, 126, 208, 1], v: [245, 466, 125, 152, 232, 833], p: {"corpo": [148, 0, 125, 152, 232, 833]} },
+  T: { id: "P5195", parola: "Taràntele", vuol: "ragno", o: [459, 916], a: [396, 714, 126, 208, 0], v: [372, 466, 122, 127, 398, 795], p: {"corpo": [464, 298, 4, 74, 457, 793], "ragno": [0, 193, 122, 103, 398, 819], "tamburello": [470, 298, 44, 73, 438, 844]} },
+  U: { id: "P5511", parola: "Uève", vuol: "uovo", o: [629, 920], a: [566, 714, 126, 208, 1], v: [171, 659, 77, 103, 591, 823], p: {"corpo": [106, 381, 76, 53, 592, 873], "uovo": [629, 298, 58, 67, 601, 823], "coppa": [703, 381, 77, 33, 591, 871], "lustro": [383, 437, 12, 20, 615, 841], "pulcino": [815, 298, 43, 56, 609, 832]} },
+  V: { id: "P5742", parola: "Vòlpe", vuol: "volpe", o: [799, 920], a: [736, 714, 126, 208, 0], v: [578, 466, 92, 110, 754, 818], p: {"corpo": [468, 0, 92, 110, 754, 818], "zampa": [0, 437, 148, 27, 795, 908], "piumetta": [397, 437, 38, 20, 779, 860]} },
+  Z: { id: "P5836", parola: "Zàppe", vuol: "zappa", o: [965, 930], a: [902, 724, 126, 208, 0], v: [672, 466, 106, 109, 919, 828], p: {"corpo": [562, 0, 106, 109, 919, 828], "terra": [437, 437, 52, 20, 984, 917], "germoglio": [216, 381, 47, 47, 989, 880]} }
 };
 const Finestre = (() => {
   const palazzo = document.querySelector('.palazzo');
@@ -67,6 +67,27 @@ const Finestre = (() => {
   function entro(x, y, w, h, fai) { c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); fai(); c.restore(); }
   function apertura(fai) { const [x, y, w, h, tonda] = L.a; c.save(); c.beginPath(); if (tonda) { c.moveTo(x, y + h); c.lineTo(x, y + w / 2); c.arc(x + w / 2, y + w / 2, w / 2, PI, 0); c.lineTo(x + w, y + h); } else c.rect(x, y, w, h); c.clip(); fai(); c.restore(); }
   function squilli(x, y, r, t, colore, forza) { for (const v of [-1, 1]) for (let i = 0; i < 2; i++) { const u = (t * 2.2 + i / 2) % 1; c.strokeStyle = colore; c.globalAlpha = forza * (1 - u); c.lineWidth = 2.6; c.lineCap = 'round'; c.beginPath(); c.arc(X(x), Y(y), (r + u * 15) * K, v > 0 ? -.42 : PI - .42, v > 0 ? .42 : PI + .42); c.stroke(); c.globalAlpha = 1; } }
+
+  // --- La volpe e l'uovo recitano insieme: ognuno compare anche nella storiella dell'altro.
+  function accanto(k, fai) { const qui = L; L = FINESTRE[k]; fai(); L = qui; }
+  function uovo(t, { ap, r = 0, crepa = 0, x = 0, y = 0, giro = 0, spavento = 0 }) {
+    const m = { px: 0, py: -36, r }; timbra('corpo');
+    const taglio = sotto => { c.beginPath(); c.moveTo(X(-60), Y(sotto ? 40 : -160)); for (let i = 0; i <= 8; i++) c.lineTo(X(-32 + i * 8), Y(-61 + (i % 2 ? 4.5 : -4.5))); c.lineTo(X(60), Y(sotto ? 40 : -160)); c.closePath(); c.clip(); };
+    if (ap < .01) { pezzo('uovo', m); if (crepa > 0 && crepa < 1) { const n = 1 + Math.floor(crepa * 8); tratto([...Array(n + 1)].map((_, i) => [-24 + i * 5.4, -61 + (i % 2 ? 4 : -4)]), '#8a6a4c', 1.6); } timbra('coppa'); pezzo('lustro', m); return; }
+    con({ x: x * K, y: 9 - 24 * ap + y, px: 0, py: -40, r: giro }, () => { timbra('pulcino'); if (spavento > .3) for (const q of [-8, 8]) { tondo(q, -60, 6.6, '#fffaf0'); tondo(q + 2, -60, 2, '#13274c'); } });
+    con(m, () => { taglio(true); timbra('uovo'); }); con({ ...m, y: -32 * ap, x: -9 * ap, r: -.35 * ap }, () => { taglio(false); timbra('uovo'); }); timbra('coppa');
+  }
+  function volpe({ x = 0, y = 0, r = 0, lecca = 0, fase = 0, fischia = 0, sgrana = 0, strabica = 0, chiusi = 0 }) {
+    const [ax, ay, aw, ah] = L.a;
+    entro(ax - 110, ay - 40, aw + 170, ah + 40, () => con({ px: 0, py: 0, x: x * K, y, r }, () => { timbra('corpo');
+      if (lecca > .05) { const q = 6.5 * sin(fase); tondo(q, -13.5 + abs(q) * -.25, 4.6 * lecca, '#c4281b', 3.6 * lecca); }
+      if (fischia > .3) { tondo(2, -11, 3, '#7d1f1a', 3.4); }
+      for (const q of [-14, 14]) {
+        if (sgrana > .05) { tondo(q, -59, 7.6 * sgrana, '#fffaf0'); tondo(q - 2.6, -58, 2.6, '#13274c'); }
+        if (strabica > .05) { tondo(q, -59, 7.4, '#fffaf0'); tondo(q - Math.sign(q) * 3.6, -55.5, 2.9, '#13274c'); }
+        if (chiusi > .2 || fischia > .3) { tondo(q, -59, 5.6, '#de6a2b', 6.2); palpebra(q, -59, 5, '#13274c'); }
+      } }));
+  }
 
   // --- Le storielle: d = durata in secondi; ognuna comincia e finisce con il disegno fermo.
   const storie = {
@@ -207,21 +228,37 @@ const Finestre = (() => {
       con({ px: 0, py: -40, x: x * K, y: y * K, r, sx: abs(sx) < .12 ? .12 * (sx < 0 ? -1 : 1) : sx, sy: 1 + .05 * a * sin(b * 2) }, () => { timbra('ragno');
         if (tam > 0) { const colpo = max(0, sin(b * 2)); pezzo('tamburello', { px: 0, py: -50, x: 45 * K, y: (-40 - 4 * colpo) * K, sx: tam, sy: tam, r: .35 * sin(b * 2) }); if (colpo > .6) for (const q of [-.5, 0, .5]) tratto([[45 + 25 * sin(q), -94 - 25 * cos(q)], [45 + 32 * sin(q), -94 - 32 * cos(q)]], '#ffbf3d', 2.2); } });
     } },
-    // L'uovo si crepa ed esce un pulcino.
-    U: { d: 4.4, f(t) {
-      const ap = tra(t, .75, 1.1) * (1 - tra(t, 3.5, 3.85)), tr = (arco(t, .05, .4) + arco(t, .45, .8) + .6 * arco(t, 3.8, 4.1)) * .13 * sin(t * 36), m = { px: 0, py: -36, r: tr }; timbra('corpo');
-      const taglio = sotto => { c.beginPath(); c.moveTo(X(-60), Y(sotto ? 40 : -160)); for (let i = 0; i <= 8; i++) c.lineTo(X(-32 + i * 8), Y(-61 + (i % 2 ? 4.5 : -4.5))); c.lineTo(X(60), Y(sotto ? 40 : -160)); c.closePath(); c.clip(); };
-      if (ap < .01) { pezzo('uovo', m); if (t > .42 && t < .8) { const n = 1 + Math.floor(tra(t, .42, .75) * 8); tratto([...Array(n + 1)].map((_, i) => [-24 + i * 5.4, -61 + (i % 2 ? 4 : -4)]), '#8a6a4c', 1.6); } timbra('coppa'); pezzo('lustro', m); return; }
-      pezzo('pulcino', { y: 9 - 24 * ap - 4 * abs(sin(t * 8)) * ap, px: 0, py: -54, r: .16 * sin(t * 5) * ap });
-      con(m, () => { taglio(true); timbra('uovo'); }); con({ ...m, y: -32 * ap, x: 9 * ap, r: .35 * ap }, () => { taglio(false); timbra('uovo'); }); timbra('coppa');
+    // L'uovo si schiude, ma la volpe si sporge e si lecca i baffi: il pulcino si richiude nel guscio, e lei fa finta di niente.
+    U: { d: 5.6, con: 'V', f(t) {
+      const ap = tra(t, .75, 1.1) * (1 - tra(t, 2.62, 2.78)), paura = ponte(t, 2.85, 2.95, 3.9, 4.3), visto = ponte(t, 2.2, 2.32, 2.6, 2.7);
+      uovo(t, { ap, r: (arco(t, .05, .4) + arco(t, .45, .8)) * .13 * sin(t * 36) + paura * .035 * sin(t * 52), crepa: tra(t, .42, .75), x: 5 * visto, y: -9 * arco(t, 2.32, 2.6) - 4 * abs(sin(t * 8)) * (1 - tra(t, 2, 2.2)), giro: (1 - visto) * .16 * sin(t * 5) + .16 * visto, spavento: visto });
+      accanto('V', () => {
+        const sporge = ponte(t, 1.25, 1.95, 3.05, 3.5), fischia = ponte(t, 3.55, 3.8, 5.05, 5.4), lecca = ponte(t, 1.85, 2, 2.75, 2.9), delusa = ponte(t, 2.75, 2.9, 3, 3.2);
+        volpe({ x: -17 * sporge + 3 * fischia, y: 3 * delusa, r: -.27 * sporge + .09 * fischia + .02 * fischia * sin(t * 7), lecca, fase: t * 11, fischia });
+        // Note nell'aria: fischietta guardando dall'altra parte.
+        c.fillStyle = '#13274c'; for (let i = 0; i < 3; i++) { const u = (t - 3.8 - i * .42) / 1.1; if (u > 0 && u < 1) { c.globalAlpha = sin(u * PI); c.font = `${24 + 6 * (i % 2)}px Georgia, serif`; c.fillText(i % 2 ? '♫' : '♪', X(33 + 8 * u + 4 * sin(u * 8)), Y(-40 - 58 * u)); c.globalAlpha = 1; } }
+      });
     } },
-    // La volpe si nasconde e torna con una piuma in bocca.
-    V: { d: 4.6, f(t) {
-      const giu = ponte(t, .1, .5, 1.5, 1.9), r = .07 * sin(t * 3) * ponte(t, 1.9, 2.2, 4, 4.5), orecchie = -9 * max(arco(t, .75, .95), arco(t, 1.1, 1.3)), [ax, ay, aw, ah] = L.a, cade = lim((t - 3.3) / 1.2);
-      entro(ax - 4, ay, aw + 8, ah, () => con({ px: 0, py: 0, y: 84 * giu + orecchie * (giu > .95), r }, () => { timbra('corpo');
-        if (t > 2.45 && t < 2.8) { tondo(14, -59, 6, '#de6a2b', 6.6); palpebra(14, -59, 5, '#13274c'); }
-        if (t > 1.4 && t < 3.3) timbra('piuma'); }));
-      if (cade > 0 && cade < 1) pezzo('piuma', { px: 30, py: -30, x: (20 * sin(cade * 7) + 16 * cade) * K, y: 44 * cade, r: .7 * sin(cade * 7) + .3 * cade, alfa: 3 * (1 - cade) });
+    // La volpe allunga la zampa verso l'uovo, il pulcino esce e la becca; lei scappa e torna su con una piumetta sul naso.
+    V: { d: 8, con: 'U', f(t) {
+      const beccate = [3.95, 4.2, 4.45], colpo = max(...beccate.map(q => arco(t, q - .1, q + .1))), ap = tra(t, 3.5, 3.72) * (1 - tra(t, 6, 6.35));
+      const esulta = ponte(t, 4.65, 4.8, 5.7, 5.9);
+      accanto('U', () => uovo(t, { ap, r: (arco(t, 2.85, 3.1) + arco(t, 3.15, 3.5)) * .12 * sin(t * 40) + .05 * arco(t, 6.35, 6.6) * sin(t * 36), crepa: tra(t, 3.15, 3.5), x: 17 * colpo + 5 * ponte(t, 3.7, 3.85, 4.5, 4.7), y: -11 * esulta * abs(sin(t * 9)) + 3 * colpo, giro: .55 * colpo + .1 * ponte(t, 3.7, 3.85, 4.5, 4.7) + .14 * esulta * sin(t * 9) }));
+      // La zampa: a piccoli passi sui davanzali, poi su verso l'uovo; alla prima beccata si ritira di scatto.
+      const passi = [1.35, 1.65, 1.95, 2.25].map(q => tra(t, q, q + .2)), salti = [1.35, 1.65, 1.95, 2.25].reduce((s, q) => s + arco(t, q, q + .2), 0), su = tra(t, 2.6, 3), via = tra(t, 4.0, 4.3), ferma = ponte(t, 2.95, 3.05, 3.9, 3.95);
+      const zx = -34 - 21 * passi.reduce((s, v) => s + v, 0) - 17 * su + 112 * via, zy = -9 - 7 * salti - 47 * su * (1 - via) - 12 * arco(t, 4, 4.3) + 1.2 * ferma * sin(t * 45);
+      const guarda = 7 * arco(t, .15, .6) - 7 * arco(t, .6, 1.1), quatta = ponte(t, 1.05, 1.35, 2.5, 2.8), giu = tra(t, 4.28, 4.5) * (1 - tra(t, 5.5, 6.15)), salto = -13 * arco(t, 3.97, 4.25);
+      if (t > 1.2 && t < 4.35) { c.save(); c.beginPath(); c.rect(X(-190), Y(-150), X(-4) - X(-190), Y(0) - Y(-150)); c.clip(); con({ px: 0, py: 0, x: zx * K, y: zy * K, r: Math.atan2(-10 - zy, -6 - zx) }, () => timbra('zampa')); c.restore(); }
+      const atterra = 6.55, starn = 7.12, u = lim((t - 4.45) / (atterra - 4.45)), strizza = ponte(t, 6.9, 7, 7.15, 7.25), dondola = .03 * sin(t * 3) * ponte(t, 6.1, 6.3, 6.8, 6.9);
+      volpe({ x: guarda - 4 * ponte(t, 1.1, 1.4, 4, 4.2), y: 20 * quatta + 92 * giu + salto + 5 * arco(t, 7.02, 7.25), r: guarda * .012 - .05 * su * (1 - via) + dondola - .1 * ponte(t, 6.85, 7.05, 7.08, 7.15) + .16 * arco(t, 7.08, 7.4), sgrana: ponte(t, 3.15, 3.25, 4.6, 4.7), strabica: ponte(t, atterra, atterra + .08, 6.88, 6.95), chiusi: strizza });
+      // Stelline della beccata e piume che volano: una arriva fino al naso.
+      if (colpo > .4) for (const q of [-.9, -.3, .3, .9]) tratto([[-142 + 9 * cos(q), -58 + 9 * sin(q) - 14], [-142 + 17 * cos(q), -58 + 17 * sin(q) - 14]], '#fffaf0', 2.4);
+      for (let i = 0; i < 3; i++) { const w = (t - 4 - i * .22) / 1.2; if (w > 0 && w < 1) pezzo('piumetta', { px: 0, py: -50, x: (-150 + (i - 1.4) * 34 * w + 5 * sin(w * 9)) * K, y: (-24 - 46 * sin(w * 2.1) + 60 * w * w) * K, r: w * 5 + i * 2, sx: .75, sy: .75, alfa: 3 * (1 - w) }); }
+      if (t > 4.45) {
+        const sbuffo = lim((t - starn) / .75), x = -140 + 140 * liscio(u) + 11 * sin(u * 13) * (1 - u) + 46 * sbuffo, y = -76 - 62 * sin(u * PI) * (1 - .35 * u) + 49 * u * u - 74 * pow(sbuffo, .7) + 10 * sbuffo;
+        pezzo('piumetta', { px: 0, py: -50, x: x * K, y: (y + 50) * K, r: (1 - u) * 1.4 * sin(u * 11) + .25 + sbuffo * 6, alfa: min(1, (t - 4.45) * 8) * (1 - tra(sbuffo, .55, 1)) });
+        if (sbuffo > 0 && sbuffo < .45) for (const q of [-.5, 0, .5]) tratto([[9 + 6 * cos(q), -18 + 12 * sin(q)], [16 + 30 * sbuffo + 9 * cos(q), -18 + (17 + 20 * sbuffo) * sin(q)]], '#fffaf0', 2.2);
+      }
     } },
     // La zappa zappa e spunta un germoglio.
     Z: { d: 4.4, f(t) {
@@ -235,7 +272,7 @@ const Finestre = (() => {
   };
 
   // --- La cornice gialla della finestra aperta
-  const AGGIUNTE = new Set(['fritto', 'padella', 'vampa', 'foglia', 'fiore', 'nudo', 'rasoio', 'berretto', 'creta', 'tornio', 'vaso', 'tamburello', 'pulcino', 'piuma', 'terra', 'germoglio']);
+  const AGGIUNTE = new Set(['fritto', 'padella', 'vampa', 'foglia', 'fiore', 'nudo', 'rasoio', 'berretto', 'creta', 'tornio', 'vaso', 'tamburello', 'pulcino', 'zampa', 'piumetta', 'terra', 'germoglio']);
   const fermo = () => { for (const n in L.p) if (!AGGIUNTE.has(n)) timbra(n); };
   const VICINI = { O: 'E', R: 'J' };                 // l'edera pende sulla O, la coda del gatto sulla R
   function cornice(k, scala) {
@@ -255,7 +292,7 @@ const Finestre = (() => {
   function apri(a) {
     const k = a.dataset.lettera, f = FINESTRE[k]; chiudi(); aperta = a;
     smetti(k);
-    if (!ferme()) { if (k in smette) { delete smette[k]; vive[k] = 0; } vive[k] ??= 0; }
+    if (!ferme()) { if (k in smette) { delete smette[k]; vive[k] = 0; } vive[k] ??= storie[k].con in vive ? -.24 : 0; }
     parola.textContent = f.parola; vuol.textContent = f.vuol; a.classList.add('aperta'); a.classList.toggle('ferma', ferme()); carta.classList.add('su');
     const P = palazzo.getBoundingClientRect(), r = a.getBoundingClientRect(), w = carta.offsetWidth, bordo = 6;
     const x = r.left - P.left + r.width / 2, s = max(bordo - P.left, min(innerWidth - P.left - w - bordo, x - w / 2));
@@ -278,13 +315,14 @@ const Finestre = (() => {
         if ((vive[k] += dt) >= storie[k].d || smette[k] >= 1) { delete vive[k]; delete smette[k]; }
       }
       // Dal basso in alto: finestra vuota, cornice gialla, disegno. Così foglie, code e zampe passano sopra la cornice.
-      const qui = aperta && aperta.dataset.lettera, tutte = Object.keys(vive);
-      if (qui && !(qui in vive)) tutte.push(qui);
-      for (const k of tutte) { const [x, y, w, h, a, b] = FINESTRE[k].v; c.drawImage(foglio, x, y, w, h, a, b, w, h); }
+      const qui = aperta && aperta.dataset.lettera, tutte = Object.keys(vive).filter(k => vive[k] >= 0), vuota = k => { const [x, y, w, h, a, b] = FINESTRE[k].v; c.drawImage(foglio, x, y, w, h, a, b, w, h); };
+      const occupate = new Set(tutte.flatMap(k => [k, storie[k].con]));                 // comprese le finestre di chi recita da compagna
+      if (qui && !occupate.has(qui)) { tutte.push(qui); occupate.add(qui); }
+      for (const k of occupate) if (k) vuota(k);
       if (qui) cornice(qui, scala);
       for (const k of tutte) {
-        L = FINESTRE[k]; k in vive ? storie[k].f(vive[k]) : fermo();
-        if (k in smette) { const [x, y, w, h, a, b] = L.v; c.globalAlpha = liscio(smette[k]); c.drawImage(foglio, x, y, w, h, a, b, w, h); fermo(); c.globalAlpha = 1; }
+        L = FINESTRE[k]; vive[k] >= 0 ? storie[k].f(vive[k]) : fermo();
+        if (k in smette) { c.globalAlpha = liscio(smette[k]); for (const v of [k, storie[k].con]) if (v) { L = FINESTRE[v]; vuota(v); fermo(); } c.globalAlpha = 1; }
       }
     }
   };
