@@ -89,6 +89,48 @@ const Finestre = (() => {
       } }));
   }
 
+  // --- La gara dell'uccellino: dal tetto, accanto all'antenna, fino al campanile. Vince due volte su tre.
+  const VIA = 1.6, ARRIVO = VIA + 3.55, sorte = [];
+  let vince = true;
+  function sorteggia() { if (!sorte.length) sorte.push(...(gare++ ? [[1, 1, 0], [1, 0, 1], [0, 1, 1]][Math.floor(Math.random() * 3)] : [1, 1, 0])); vince = !!sorte.shift(); }
+  let gare = 0;
+  // Curva morbida che passa per dei punti [tempo, x, y…]: parte e arriva da ferma.
+  function strada(t, p) {
+    if (t <= p[0][0]) return p[0].slice(1); if (t >= p[p.length - 1][0]) return p[p.length - 1].slice(1);
+    let i = 0; while (t > p[i + 1][0]) i++;
+    const h = p[i + 1][0] - p[i][0], u = (t - p[i][0]) / h, pend = (j, k) => j <= 0 || j >= p.length - 1 ? 0 : (p[j + 1][k] - p[j - 1][k]) / (p[j + 1][0] - p[j - 1][0]);
+    return p[0].slice(1).map((_, n) => { const k = n + 1, a = p[i][k], b = p[i + 1][k]; return (2 * u ** 3 - 3 * u * u + 1) * a + (u ** 3 - 2 * u * u + u) * h * pend(i, k) + (3 * u * u - 2 * u ** 3) * b + (u ** 3 - u * u) * h * pend(i + 1, k); });
+  }
+  const PISTA = { si: [[0, 345, 60], [.4, 398, 4], [.95, 455, -6], [1.4, 510, -8], [1.9, 660, -26], [2.4, 870, -20], [2.85, 1035, -16], [3.2, 1072, -52], [3.55, 1060, -9]],
+    no: [[0, 345, 60], [.4, 398, 4], [.95, 455, -4], [1.4, 505, -8], [1.8, 580, -38], [2.3, 700, -14], [2.9, 880, -6], [3.55, 1060, -9]] };
+  function cielo(t) {
+    const casa = [L.o[0], L.o[1] - 41], q0 = .56, corre = t - VIA, torna = 6.05;
+    let x, y, q = 1, aria = 1, r = 0, lato = 1, batte = 30, ferma = 0;
+    if (t < 1.12) { [x, y] = strada(t, [[.28, ...casa], [.55, casa[0] + 26, casa[1] - 60], [.85, 250, 50], [1.12, 345, 60]]); y += 7 * arco(t, 0, .28); q = 1 - (1 - q0) * tra(t, .35, 1); aria = tra(t, .24, .36) * (1 - tra(t, 1.02, 1.12)); r = -.32 * aria; }
+    else if (corre < 0) { x = 345; y = 60 + 5 * arco(t, 1.42, 1.6); q = q0; aria = 0; r = -.1 * tra(t, 1.3, 1.5); }                        // in posizione
+    else if (t < ARRIVO) {
+      [x, y] = strada(corre, PISTA[vince ? 'si' : 'no']); q = q0; aria = tra(corre, 0, .1) * (1 - tra(t, ARRIVO - .12, ARRIVO)); batte = 44;
+      r = -.12 + .16 * sin(t * 13) * (corre < 1.4 ? 1 : .3); const giro = vince ? tra(corre, 2.8, 3.4) : tra(corre, 1.4, 2.05); r -= giro * 2 * PI * (vince ? 1 : -1);
+    } else if (t < torna) {
+      [x, y] = [1060, -9]; q = q0; aria = 0; const f = t - ARRIVO;
+      if (vince) { y -= 13 * abs(sin(f * 9)) * (1 - tra(t, 5.85, torna)); r = -.16 * tra(f, 0, .15) * (1 - tra(f, .7, .85)); aria = .75 * abs(sin(f * 9)) * (f < .75 ? 1 : 0); batte = 26; } else { r = .3 * tra(f, 0, .25); y += 1.6 * sin(f * 17); }
+    } else {
+      const f = lim((t - torna) / 1.35), stanco = vince ? 0 : 1;
+      [x, y] = strada(t, [[torna, 1060, -9], [6.4, 930, -20 + 14 * stanco], [6.75, 600, -30 + 22 * stanco], [7.05, 270, 60], [7.25, 140, casa[1] - 60], [7.42, ...casa]]); q = q0 + (1 - q0) * tra(t, 6.7, 7.35);
+      aria = tra(f, 0, .06) * (1 - tra(t, 7.3, 7.42)); r = .14 * aria; batte = stanco ? 21 : 30; ferma = tra(t, 7.42, 7.55);
+      const v = t < 7.2 ? -1 : cos(PI * (1 - tra(t, 7.2, 7.4))); lato = (abs(v) < .1 ? .1 * Math.sign(v || 1) : v) * (tra(t, torna, torna + .12) * 2 - 1 < 0 ? -1 : 1);
+      if (ferma && stanco) r = .26 * ponte(t, 7.42, 7.6, 8, 8.25); else if (ferma) y -= 6 * arco(t, 7.5, 7.75); if (ferma) y += 1.5 * sin(t * 50) * ponte(t, 7.8, 7.85, 8, 8.1);
+    }
+    con({ px: 0, py: -40, x: x - X(0), y: y - Y(-40), r, sx: q * lato, sy: q }, () => {
+      if (aria < .5) timbra('zampe'); timbra('busto'); pezzo('ala', { px: 8, py: -44, r: aria * (.55 + .95 * sin(t * batte)), sy: 1 - .15 * aria }); timbra('testa');
+      // Dopo tutto quel vento è un po' spettinato.
+      const ciuffo = tra(t, VIA + 1.4, VIA + 1.7) * (1 - tra(t, 7.85, 8.05)); if (ciuffo > .05) for (const [dx, a] of [[22, -2.1], [28, -1.6], [34, -1.15]]) tratto([[dx, -71], [dx + 11 * ciuffo * cos(a), -71 + 11 * ciuffo * sin(a)]], '#e8694a', 3.4);
+    });
+    // Goccioline di fatica finché è indietro, e la folata che passa.
+    const fatica = corre > .35 && (vince ? corre < 1.45 : corre < 3.5) || !vince && t > ARRIVO && t < torna; if (fatica) for (let i = 0; i < 3; i++) { const u = (t * 2 + i / 3) % 1; c.globalAlpha *= 1; const v = c.globalAlpha; c.globalAlpha = v * (1 - u); c.fillStyle = '#a9cbec'; c.beginPath(); c.ellipse(x - 6 - 30 * u, y - 20 - 14 * sin(u * 2.6) + 9 * i, 3, 4.4, .9, 0, 7); c.fill(); c.globalAlpha = v; }
+    const s = corre - 1.15; if (s > 0 && s < 1.25) { const v = c.globalAlpha; c.strokeStyle = '#fff4d8'; c.lineCap = 'round'; c.lineWidth = 3; for (let i = 0; i < 5; i++) { const u = lim((s - i * .07) / 1), x0 = 330 + 760 * u + 40 * i, y0 = [-38, 2, -16, 24, -28][i], l = 150 * sin(u * PI); if (u <= 0 || u >= 1) continue; c.globalAlpha = v * .8 * sin(u * PI); c.beginPath(); c.moveTo(x0 - l, y0 + 5); c.bezierCurveTo(x0 - l * .6, y0 - 7, x0 - l * .35, y0 + 8, x0, y0); if (i % 2) c.arc(x0, y0 - 8, 8, PI / 2, -PI, true); c.stroke(); } c.globalAlpha = v; }
+  }
+
   // --- Il gatto. Vicino alla lettera gioca: rincorre il cursore con la zampa. Addosso a lui ci si accarezza.
   const topo = { x: 0, y: 0, ora: 0 }, g = {};       // dov'è il cursore sullo schermo e quando si è mosso; umore del gatto
   document.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { if (Math.hypot(e.clientX - topo.x, e.clientY - topo.y) > .5) topo.ora = performance.now(); topo.x = e.clientX; topo.y = e.clientY; } }, { passive: true });
@@ -149,16 +191,8 @@ const Finestre = (() => {
 
   // --- Le storielle: d = durata in secondi; ognuna comincia e finisce con il disegno fermo.
   const storie = {
-    // L'uccello vola via e torna.
-    A: { d: 4, f(t) {
-      const su = lim((t - .3) / 1.5), giu = 1 - pow(1 - lim((t - 2.5) / 1.15), 2);
-      if (su >= 1 && t < 2.5) return;
-      const via = t < 2.5, m = via ? { x: 430 * pow(su, 1.35), y: -400 * pow(su, 1.15) + 7 * arco(t, 0, .3) } : { x: -250 * (1 - giu), y: -190 * pow(1 - giu, 1.4) - 9 * arco(t, 3.65, 3.95) };
-      const aria = via ? tra(t, .28, .4) : 1 - tra(t, 3.45, 3.65), q = via ? 1 - .3 * su : .8 + .2 * giu;
-      con({ px: 0, py: -40, ...m, r: aria * (via ? -.32 : .16), sx: q, sy: q * (1 - .1 * arco(t, 0, .3)) }, () => {
-        if (aria < .5) timbra('zampe'); timbra('busto');
-        pezzo('ala', { px: 8, py: -44, r: aria * (.55 + .95 * sin(t * 30)), sy: 1 - .15 * aria }); timbra('testa'); });
-    } },
+    // L'uccellino vola sul tetto e sfida i gabbiani. Tutto succede in cielo: qui la finestra resta vuota.
+    A: { d: 8.3, f() {} },
     // Il baccalà si tuffa in padella ed esce dorato.
     B: { d: 4.2, f(t) {
       const pad = pop(t, .05, .4) * (1 - tra(t, 2.75, 3.05)), dentro = ponte(t, .55, 1, 2.15, 2.5), cotto = tra(t, 1.25, 1.9) * (1 - tra(t, 3.6, 4.1)), frigge = ponte(t, .95, 1.1, 2.05, 2.2);
@@ -356,7 +390,7 @@ const Finestre = (() => {
   function apri(a) {
     const k = a.dataset.lettera, f = FINESTRE[k]; chiudi(); aperta = a;
     smetti(k);
-    if (!ferme()) { if (k in smette) { delete smette[k]; delete vive[k]; } if (k === 'J' && !(k in vive)) g.nuovo = true; vive[k] ??= storie[k].con in vive ? -.24 : 0; }
+    if (!ferme()) { if (k in smette) { delete smette[k]; delete vive[k]; } if (k === 'J' && !(k in vive)) g.nuovo = true; if (k === 'A' && !(k in vive)) sorteggia(); vive[k] ??= storie[k].con in vive ? -.24 : 0; }
     parola.textContent = f.parola; vuol.textContent = f.vuol; a.classList.add('aperta'); a.classList.toggle('ferma', ferme()); carta.classList.add('su');
     const P = palazzo.getBoundingClientRect(), r = a.getBoundingClientRect(), w = carta.offsetWidth, bordo = 6;
     const x = r.left - P.left + r.width / 2, s = max(bordo - P.left, min(innerWidth - P.left - w - bordo, x - w / 2));
@@ -370,7 +404,12 @@ const Finestre = (() => {
   }
 
   return {
-    ferme, smetti, ascolta(f) { calma.addEventListener('change', f); mouse.addEventListener('change', f); },
+    ferme, smetti, strada, occupate: () => !!aperta,
+    // Quello che succede in cielo, davanti ai panni.
+    cielo(tela) { if (!('A' in vive) || vive.A < 0) return; c = tela; L = FINESTRE.A; c.save(); if ('A' in smette) c.globalAlpha = 1 - liscio(smette.A); cielo(vive.A); c.restore(); },
+    // A che punto è la gara, per i gabbiani e per il vento.
+    gara: () => 'A' in vive && !('A' in smette) ? { t: vive.A - VIA, vince } : null,
+    ascolta(f) { calma.addEventListener('change', f); mouse.addEventListener('change', f); },
     disegna(tela, dt, scala) {
       if (!foglio.naturalWidth) return;
       c = tela;

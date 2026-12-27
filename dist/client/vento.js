@@ -25,7 +25,8 @@
   }
 
   // --- Vento: raffiche lente, sempre da sinistra.
-  const vento = t => .30 + .22 * Math.sin(t * .43) + .20 * Math.sin(t * .97 + 1.3) + .12 * Math.sin(t * 1.9 + .4);
+  let raffica = 0;                                   // la folata della gara
+  const vento = t => .30 + 1.1 * raffica + .22 * Math.sin(t * .43) + .20 * Math.sin(t * .97 + 1.3) + .12 * Math.sin(t * 1.9 + .4);
 
   // Ogni panno è una striscia di fette appese al filo: ognuna si piega un po' più di quella sopra.
   const capi = [[565, 643, 6, 0], [643, 687, 10, 1.7], [773, 850, 6, 4.6]];   // fra il secondo e il terzo c'è posto per il lenzuolo
@@ -57,17 +58,27 @@
     c.lineTo(.6 * g, -.55 * g * (.45 + .55 * su)); c.lineTo(2 * g, -.8 * g * su);
     c.lineTo(.7 * g, -.1 * g * su); c.lineTo(0, .6 * g); c.lineTo(-.7 * g, -.1 * g * su); c.closePath(); c.fill();
   }
-  function vola(t) {
-    const tetto = 14 - Math.min(oy, 130);           // quanto cielo c'è sopra il palazzo
-    for (const r of stormo) {
-      const a = t * r.v + r.f, x = r.x + r.ax * Math.sin(a) + 24 * Math.sin(a * 2.7);
-      const y = Math.max(tetto + r.g, r.y + r.ay * Math.sin(a * 2 + r.f) + 7 * Math.sin(a * 5.1));
-      const colpi = Math.max(0, Math.min(1, .5 + 1.6 * Math.sin(t * .8 + r.f * 2.3)));
-      const su = 1 + colpi * .95 * (Math.sin(t * (11 + r.f * .5)) - .35), piega = .22 * Math.cos(a);
+  // Tre di loro gareggiano con l'uccellino della A: posti in pista e, quando arriva la folata, un gran scompiglio.
+  const CORSIE = { 0: 0, 1: 1, 4: 2 }, PARTENZA = [[330, 38], [313, 8], [342, -22]], QUOTA = [0, -18, -36];
+  const PASSI = { si: [[0, 0], [.4, 90], [.95, 250], [1.4, 390], [1.9, 450], [2.4, 550], [2.95, 690], [3.6, 860]], no: [[0, 0], [.4, 100], [.95, 275], [1.4, 430], [1.9, 595], [2.35, 725], [2.9, 880], [3.4, 1010]] };
+  let corrono = 0, gara = null;
+  function inPista(n, t) {
+    const [x0, y0] = PARTENZA[n], q = Math.max(0, Math.min(1, t / .6)), u = q * q * (3 - 2 * q), botta = Math.max(0, Math.sin(Math.max(0, Math.min(1, (t - 1.25) / .95)) * Math.PI)) * (gara.vince ? 1 : .35);
+    return [x0 + Finestre.strada(t, PASSI[gara.vince ? 'si' : 'no'])[0] - 14 * n * u - 26 * botta * (n - 1), y0 + (QUOTA[n] - y0) * u + 4 * Math.sin(t * 5 + n * 2) + [-20, 40, -14][n] * botta, botta * [1.9, -2.6, 2.2][n], u * (1 - botta)];
+  }
+  function vola(t, dt) {
+    const tetto = 14 - Math.min(oy, 130), adesso = Finestre.gara(); if (adesso) gara = adesso;       // quanto cielo c'è sopra il palazzo
+    const meta = adesso && adesso.t > -1.25 && adesso.t < 2.95 ? 1 : 0; corrono += (meta - corrono) * (1 - Math.exp(-dt * (meta ? 4.5 : 2.2))); if (!meta && corrono < .01) corrono = 0;
+    stormo.forEach((r, i) => {
+      const a = t * r.v + r.f; let x = r.x + r.ax * Math.sin(a) + 24 * Math.sin(a * 2.7);
+      let y = Math.max(tetto + r.g, r.y + r.ay * Math.sin(a * 2 + r.f) + 7 * Math.sin(a * 5.1));
+      let colpi = Math.max(0, Math.min(1, .5 + 1.6 * Math.sin(t * .8 + r.f * 2.3))), piega = .22 * Math.cos(a);
+      if (corrono && i in CORSIE) { const k = corrono * corrono * (3 - 2 * corrono), [px, py, giro, slancio] = inPista(CORSIE[i], gara.t); x += (px - x) * k; y += (py - y) * k; piega += (giro + .24 * slancio - piega) * k; colpi += (.8 - colpi) * k; }
+      const su = 1 + colpi * .95 * (Math.sin(t * (11 + r.f * .5)) - .35);
       for (const [d, colore] of [[2, '#081a3c59'], [0, '#fff4d8']]) {
         c.save(); c.translate(x + d * .6, y + d); c.rotate(piega); c.fillStyle = colore; ala(r.g, su); c.restore();
       }
-    }
+    });
   }
 
   // --- Pallone: arriva da destra, rimbalza giù per i gradini e se ne va a sinistra.
@@ -86,26 +97,57 @@
     }
     return punti;
   }
-  // Aspetta il suo turno: parte solo se il mouse non è sul palazzo, e se il mouse arriva sfuma via.
-  let sopra = false, attesa = 6, corsaPalla = -1, vede = 1;
-  palazzo.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') sopra = true; });
-  palazzo.addEventListener('pointerleave', () => { sopra = false; });
+  // Aspetta il suo turno: parte solo se il mouse non è su una finestra, e se ci arriva sfuma via.
+  // Se invece il cursore la tocca, vola: la si può rilanciare finché non esce di scena.
+  let attesa = 6, corsaPalla = -1, vede = 1, tiro = null;
+  const dito = { x: 1e9, y: 1e9, vx: 0, vy: 0, prima: 0, tocco: 0 };
+  document.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || corsaPalla < 0) { dito.prima = 0; return; }
+    const p = palazzo.getBoundingClientRect(), x = (e.clientX - p.left) / s, y = (e.clientY - p.top) / s, ora = performance.now(), dt = (ora - dito.prima) / 1000;
+    if (dito.prima && dt > 0 && dt < .12) { const k = Math.min(1, dt * 40); dito.vx += ((x - dito.x) / dt - dito.vx) * k; dito.vy += ((y - dito.y) / dt - dito.vy) * k; } else dito.vx = dito.vy = 0;
+    if (dito.qui) lancia(dito.prima ? dito.x : x, dito.prima ? dito.y : y, x, y, ora);
+    dito.x = x; dito.y = y; dito.prima = ora;
+  }, { passive: true });
+  function lancia(xa, ya, xb, yb, ora) {
+    // Il punto del gesto più vicino alla palla.
+    const [bx, by, rot] = dito.qui, lx = xb - xa, ly = yb - ya, u = Math.max(0, Math.min(1, ((bx - xa) * lx + (by - ya) * ly) / (lx * lx + ly * ly || 1))), dx = bx - xa - lx * u, dy = by - ya - ly * u, d = Math.hypot(dx, dy);
+    if (d > R + 9 || ora - dito.tocco < 160) return;
+    dito.tocco = ora; const nx = d > 2 ? dx / d : Math.sign(dito.vx) || -1, forza = Math.min(1, Math.hypot(dito.vx, dito.vy) / 2600);
+    const limita = (v, m) => Math.max(-m, Math.min(m, v));
+    tiro = { x: bx, y: by, rot, vx: limita(dito.vx * .5 + nx * 260, 1250), vy: -520 - 520 * forza + limita(Math.min(0, dito.vy) * .22, 260), fermo: 0 }; vede = 1;
+  }
+  function vola_palla(dt) {
+    const p = tiro, giu = 1500; let n = Math.ceil(dt * 240);
+    for (const h = dt / n; n > 0; n--) {
+      p.vy += giu * h; const nx = p.x + p.vx * h;
+      // Un gradino più alto fa da muretto.
+      if (p.vx > 0 && p.y + R > suolo(nx + R) + 4 && nx + R < 1322) p.vx *= -.55; else p.x = nx;
+      p.y += p.vy * h; p.rot += p.vx * h / R;
+      const terra = (p.x > 1322 ? 1e9 : suolo(p.x)) - R;
+      if (p.y > terra) { p.y = terra; p.vy = Math.abs(p.vy) > 70 ? -p.vy * .68 : 0; p.vx *= .93; if (!p.vy) { p.vx *= 1 - .5 * h; p.fermo += h; if (p.fermo > 1) p.vx += (-190 - p.vx) * h * 1.4; } }
+    }
+    return p.x < -ox - 60 || p.x > largo - ox + 60 || p.y > alto + 200 ? null : [p.x, p.y, p.rot];
+  }
   function rotola(dt) {
     if (!palla.naturalWidth) return;
-    if (corsaPalla < 0) { if (sopra || (attesa -= dt) > 0) return; corsaPalla = 0; vede = 1; }
-    corsaPalla += dt; if (sopra || vede < 1) vede -= dt / .25;
-    const i = corsaPalla * 60, a = giro[Math.floor(i)], b = giro[Math.floor(i) + 1];
-    if (!b || vede <= 0) { attesa = b ? 7 : 32; corsaPalla = -1; return; }
-    const q = i % 1, x = a[0] + (b[0] - a[0]) * q, y = a[1] + (b[1] - a[1]) * q, h = suolo(x) - R - y;
+    const sopra = Finestre.occupate() || Vicini.occupate();
+    if (corsaPalla < 0) { dito.qui = null; if (sopra || (attesa -= dt) > 0) return; corsaPalla = 0; vede = 1; tiro = null; }
+    corsaPalla += dt; if (!(tiro && performance.now() - dito.tocco < 3500) && sopra || vede < 1) vede -= dt / .25;
+    let dove;
+    if (tiro) dove = vola_palla(dt);
+    else { const i = corsaPalla * 60, a = giro[Math.floor(i)], b = giro[Math.floor(i) + 1], q = i % 1; dove = b && [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q, a[2] + (b[2] - a[2]) * q]; }
+    if (!dove || vede <= 0) { attesa = dove ? 7 : tiro ? 14 : 32; corsaPalla = -1; tiro = null; dito.qui = null; return; }
+    dito.qui = dove; const [x, y, rot] = dove, h = suolo(x) - R - y;
     c.save(); c.globalAlpha = Math.min(1, vede);
-    if (x < 1322) { c.fillStyle = `rgba(8,26,60,${Math.max(.06, .34 - h / 420)})`; c.beginPath(); c.ellipse(x + 3, suolo(x) - 1, R * (.85 + h / 500), 4, 0, 0, 7); c.fill(); }
-    c.translate(x, y); c.rotate(a[2] + (b[2] - a[2]) * q); c.drawImage(palla, -R * 64 / 52, -R * 64 / 52, R * 128 / 52, R * 128 / 52); c.restore();
+    if (x < 1322) { c.fillStyle = `rgba(8,26,60,${Math.max(0, .34 - h / 420)})`; c.beginPath(); c.ellipse(x + 3, suolo(x) - 1, R * (.85 + h / 500), 4, 0, 0, 7); c.fill(); }
+    c.translate(x, y); c.rotate(rot); c.drawImage(palla, -R * 64 / 52, -R * 64 / 52, R * 128 / 52, R * 128 / 52); c.restore();
   }
 
   function disegna(t, dt = 0) {
+    const gara = Finestre.gara(), soffia = gara && gara.t > 1.15 && gara.t < 2.3 ? 1 : 0; raffica += (soffia - raffica) * (1 - Math.exp(-dt * 6));
     c.clearRect(-ox - 5, -oy - 5, largo + 10, alto + 10);
     if (t) { Finestre.disegna(c, dt, s); Vicini.dietro(c, dt); }
-    stendi(t); Vicini.davanti(c, dt, (...q) => strisce(t, ...q)); vola(t); if (t) rotola(dt);
+    stendi(t); Vicini.davanti(c, dt, (...q) => strisce(t, ...q)); if (t) Finestre.cielo(c); vola(t, dt); if (t) rotola(dt);
   }
 
   // Il tempo scorre solo quando il palazzo si vede.

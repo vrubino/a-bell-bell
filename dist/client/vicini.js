@@ -116,7 +116,7 @@ const Vicini = (() => {
   // Chi viene interrotto sfuma: si disegna in trasparenza sopra il palazzo fermo.
   function recita(k) { if (!(k in vive)) return; c.save(); if (k in smette) c.globalAlpha = 1 - liscio(smette[k]); scene[k].f(vive[k]); c.restore(); }
   return {
-    foglio, smetti,
+    foglio, smetti, occupate: () => !!sopra,
     // Dietro i panni: il balcone, e la donna quando è dall'altra parte del filo. tela = dove si disegna, dt = tempo passato.
     dietro(tela, dt) {
       c = tela; if (!foglio.naturalWidth) return;
