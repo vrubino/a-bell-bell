@@ -269,7 +269,10 @@ modal.addEventListener('keydown',e=>{
  openWord(control.dataset.open);
 });
 // Le fasce in alto si stringono appena si scende (vedi body.giu in stile.css).
-const stringi=()=>document.body.classList.toggle('giu',window.scrollY>=64);
+let liscia=0;
+const stringi=()=>{const giu=window.scrollY>=64,b=document.body.classList;if(giu===b.contains('giu'))return;
+ // Il movimento serve solo qui: cambiando pagina le fasce prendono subito la loro misura.
+ b.add('liscia');clearTimeout(liscia);liscia=setTimeout(()=>b.remove('liscia'),260);b.toggle('giu',giu)};
 addEventListener('scroll',stringi,{passive:true});stringi();
 document.onkeydown=e=>{if(modal.open)return;if(route!=='quiz'&&e.key==='/'&&e.target!==input&&!e.metaKey&&!e.ctrlKey){e.preventDefault();input.focus();input.select()}if(e.key==='Escape'){menu(false);if(e.target===input){input.value='';search(false);input.blur()}}};
 draw();
