@@ -128,10 +128,6 @@ footer .brand{font-size:1.55rem}
 .essay p{font:1.3rem/1.7 Georgia,serif;margin:0 0 18px}
 .essay p.small,.small{font:1rem/1.6 DM,sans-serif;color:var(--mute)}
 .essay .actions{gap:12px;margin:18px 0 26px}
-.phrase{display:flex;align-items:center;gap:24px;border-top:1px solid var(--line);padding:28px 0}
-.phrase div{flex:1}
-.phrase p{margin:9px 0 14px;color:var(--mute);font-size:1.1rem}
-.phrase h2{font-size:clamp(1.45rem,2.5vw,2rem);font-style:italic}
 dialog{background:var(--paper);color:var(--ink);width:min(720px,94%);border:none;max-height:88dvh;overscroll-behavior:contain;border-radius:18px;padding:0;box-shadow:0 25px 85px #07132650}
 dialog::backdrop{background:#081c46a1}
 .inside{padding:30px 38px 38px}
@@ -180,7 +176,7 @@ kbd{display:none}
 .letters{display:grid;grid-template-columns:repeat(10,1fr);padding:11px 0;gap:3px}.letters a{min-height:34px;font-size:1.19rem}.letters .index{display:none}
 #content{padding:29px 0 55px}.feature h2{font-size:clamp(2rem,7.9vw,2.9rem)}.feature .playPair{gap:9px}.feature .play,.modalTitle .play{width:38px;height:38px}.feature p{font-size:1.04rem;max-width:100%}.wordday blockquote p{font-size:1.2rem}.wordday{padding-bottom:26px}.listen{padding-top:25px}.label{font-size:.76rem}.label svg{width:20px}.row{gap:7px}.mini{gap:12px}.mini strong{font-size:1.4rem}
 footer .wrap{flex-wrap:wrap;font-size:.87rem;gap:14px}footer .wrap span{order:3;width:100%}.inside{padding:20px 21px 26px}.inside .actions{gap:3px}.inside .label{font-size:.72rem}.modalTitle{padding-top:18px;margin-top:15px}.meaning{font-size:1.09rem;line-height:1.65}
-.phrase{gap:9px;align-items:flex-start}.phrase p{font-size:1rem}.result{gap:8px;align-items:flex-start}.result strong{font-size:1.55rem}.result .play{width:35px;height:35px}.result .save{width:28px}.topline{gap:16px}.tools{gap:14px;font-size:.94rem}.essay p{font-size:1.15rem}.section h2{font-size:1.9rem}.navpages{gap:16px}
+.result{gap:8px;align-items:flex-start}.result strong{font-size:1.55rem}.result .play{width:35px;height:35px}.result .save{width:28px}.topline{gap:16px}.tools{gap:14px;font-size:.94rem}.essay p{font-size:1.15rem}.section h2{font-size:1.9rem}.navpages{gap:16px}
 }
 @media(max-width:380px){.heroCopy h1{font-size:2.95rem}.searchBox input{font-size: .94rem}.suggestions{gap:8px;font-size:.8rem}.feature .playPair{gap:6px}.feature .play{width:34px;height:34px}.label{font-size:.73rem}.searchBox button{width:41px}.plain{font-size:.88rem}}
 

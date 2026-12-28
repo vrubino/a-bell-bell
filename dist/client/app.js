@@ -48,7 +48,6 @@ const dayData=[
 ['P0815','sost. m.','Caffè, bar.','Pàsse u tjìmbe o cafè.','Passa il suo tempo al bar.'],
 ['P0840','ver. tr.','Calcolare, stimare, apprezzare.','No u scì calculànne.','Non gli badare.'],
 ['P0715','agg. f.','Buona, brava.','Stàtte bòne!','Stai bene, ciao!']];
-const phrases=[...dayData.map(([id,,,a,b])=>[id,a,b]),['P0407','I uèj vènene a cavàdde e se ne vòne all’appète.','I guai arrivano a cavallo e se ne vanno a piedi.'],['P3035','’Ng’è ’ngappète ’ngànne.','Gli è andato di traverso, il piano è andato a vuoto.'],['P0799','L’anemèle se càccene ca scòpe, i crestiène ca màla cère.','Gli animali si cacciano con la scopa, le persone con uno sguardo malevolo.'],['P1895','Stè o frìscke.','Sta in galera.'],['P3480','I parìte né tènene rècchj e sèntene.','I muri, anche se non hanno orecchie, sentono.'],['P2069','Ci né tène a chèpe, à tenè i jàmme.','Se la testa non funziona, dovranno sopperire le gambe.'],['P0997','Né mòre u carucchière, ci né nàsce u sciambagnòne.','Non muore lo spilorcio se non nasce lo spendaccione.'],['P1521','Quànne u dènde tuculèsce, te l’à terè.','Quando il dente dondola, bisogna toglierlo.']];
 const published=editions.filter(r=>r.published);
 const listening=[['P1765','Favonio, vento caldo e soffocante'],['P1768','Focaccia'],['P1079','Rosato, color ciliegia'],['P2719','Chiocciola'],['P1101','La sommità croccante del pane'],['P1886','Friselle'],['P0736','Mazzo di fiori'],['P0923','Graticcio di canne'],['P0815','Caffè, bar'],['P0703','Bianco'],['P1895','Fresco'],['P0687','Piano piano']];
 const date=new Date(),today=Math.round((Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())-Date.UTC(2026,11,24))/86400000);
@@ -177,7 +176,6 @@ function section(){
  if(route==='quiz')return showQuiz();
  if(route==='home')home();
  else if(route==='progetto')about();
- else if(route==='modi')content.innerHTML='<div class="topline"><h1>Modi di dire</h1><button class="plain" id="randomPhrase">'+ico('shuffle')+' Un modo di dire a caso</button></div><p class="small" style="margin-bottom:24px">Espressioni e proverbi dal dizionario. Quando disponibile, l’audio riproduce la parola indicata.</p>'+phrases.map(([id,a,b],i)=>`<article class="phrase" id="frase${i}"><div><h2>«${a}»</h2><p>${b}</p><button class="more" data-open="${id}">${esc(rec.get(id).t)}</button></div>${playBtn(byId.get(id).a)}${saveBtn(id)}</article>`).join('');
  else renderList()
 }
 function openWord(id){
@@ -210,7 +208,7 @@ function draw(typing=false){
  const parts=location.hash.slice(1).split('/');let value='';
  try{value=decodeURIComponent(parts.slice(1).join('/'))}catch{}
  const deep=parts[0]==='voce'&&byId.has(value);
- route=['cerca','indice','modi','quiz','salvate','progetto'].includes(parts[0])?parts[0]:'home';
+ route=['cerca','indice','quiz','salvate','progetto'].includes(parts[0])?parts[0]:'home';
  arg=route==='indice'&&/^[A-Z]$/.test(value)?value:route==='cerca'?value:'';
  if(!typing){if(modal.open)modal.close();onlyAudio=false;input.value=route==='cerca'?arg:'';menu(false);window.scrollTo(0,0)}
  page=0;stop();
@@ -249,7 +247,6 @@ document.addEventListener('click',async e=>{
  case 'copy':{const url=location.href.split('#')[0]+'#voce/'+b.dataset.id;try{await navigator.clipboard.writeText(url);say('Link copiato')}catch{prompt('Copia il link alla voce',url)}break}
  case 'shuffle':stop();shuffleIndex+=3;$('#minis').innerHTML=miniList();break;
  case 'random':{const list=all.filter(w=>(!onlyAudio||w.a)&&(route!=='salvate'||saved.has(w.id))&&(route!=='indice'||!arg||w.letter===arg)&&(route!=='cerca'||rank(w,norm(arg),arg)<99));if(list.length)openWord(list[Math.floor(Math.random()*list.length)].id);else say('Nessuna parola disponibile');break}
- case 'randomPhrase':$('#frase'+Math.floor(Math.random()*phrases.length)).scrollIntoView({block:'center'});break
  }
 });
 document.addEventListener('change',e=>{if(e.target.id==='audioOnly'){onlyAudio=e.target.checked;page=0;stop();renderList();$('#audioOnly').focus({preventScroll:true})}});
